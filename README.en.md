@@ -113,3 +113,5 @@ Tools: `readladder_read_image`, `readladder_read_image_base64`, `readladder_read
   url     = {https://github.com/gongqixian/readladder}
 }
 ```
+
+MIT for source code, documentation, and synthetic benchmark fixtures (see [LICENSE](LICENSE)). The four redacted sample photographs are clinical records provided for testing only; their redistribution boundary is in [NOTICE](NOTICE). The original clinical archive is not included.

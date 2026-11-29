@@ -32,6 +32,11 @@ All notable changes to this project are documented here. The format follows
   security model.
 - The `dev` extra now includes Pillow, because the colour-card tests build
   synthetic images; `.[pdf,dev]` is the documented test install.
+- GitHub Actions now runs `scripts/verify_all.py` on Ubuntu and Windows with
+  Python 3.11/3.12 for every push and pull request.
+- `LICENSE` is now the canonical MIT text so GitHub detects it as MIT. The
+  sample-photograph boundary moved to `NOTICE` and is linked from README and
+  DATA.md.
 
 ## [0.2.0] — 2026-11-29
 

@@ -341,7 +341,7 @@ python tests/test_model_parity.py # web/model.js 与 npz 一致
 python tests/test_benchmark.py   # 公共基准 5/5
 ```
 
-九个契约测试可直接运行；源码包附带 `.github/workflows/ci.yml` 模板（Ubuntu + Windows × Python 3.11/3.12）。公共基准是回归护栏，不是临床性能证明：
+CI 已启用：`.github/workflows/ci.yml` 在 Ubuntu 与 Windows、Python 3.11/3.12 上运行 `scripts/verify_all.py`，推送与 PR 都触发。公共基准是回归护栏，不是临床性能证明：
 
 ```bash
 python -m benchmarks.run_public --json-out benchmarks/latest.json --markdown-out benchmarks/REPORT.md
@@ -409,7 +409,7 @@ integrations/          DSH、WorkBuddy、通用 MCP 配置
 
 - 平台只监听 `127.0.0.1`，照片不上传；`--host 0.0.0.0` 才会暴露到局域网（会打印 LAN 地址）。
 - 仓库内示例照片已做马赛克脱敏：手写受试者编号与医院名称不可读，只保留卡片与显色。
-- 原始临床影像（389 例 / 3,403 张）属于合作中心留档资料，**不随仓库分发**；构成与可复现边界见 [DATA.md](DATA.md)，部署安全边界见 [SECURITY.md](SECURITY.md)。
+- 原始临床影像（389 例 / 3,403 张）属于合作中心留档资料，**不随仓库分发**；构成与可复现边界见 [DATA.md](DATA.md)，样本照片再分发边界见 [NOTICE](NOTICE)，部署安全边界见 [SECURITY.md](SECURITY.md)。
 
 ## 边界与不适用
 
@@ -439,3 +439,7 @@ integrations/          DSH、WorkBuddy、通用 MCP 配置
   url     = {https://github.com/gongqixian/readladder}
 }
 ```
+
+## 许可
+
+代码、文档与合成基准采用 MIT（见 [LICENSE](LICENSE)）。仓库内四张脱敏样例的再分发边界见 [NOTICE](NOTICE)；原始临床影像不随仓库分发。

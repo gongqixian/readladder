@@ -1,0 +1,17 @@
+ReadLadder
+Copyright (c) 2026 Gong Qixian (巩祺贤)
+
+The MIT License in LICENSE applies to the source code, documentation, and
+synthetic benchmark fixtures in this repository.
+
+Bundled sample photographs
+--------------------------
+The four files under samples/ are redacted clinical archive images. They are
+provided solely for testing and demonstration of the software. They are not
+licensed for redistribution, resale, or clinical use, and they must not be
+used to identify any person or subject.
+
+Clinical data
+-------------
+The original 389-subject / 3,403-image clinical archive is not included in
+this repository. See DATA.md for its composition and reproducibility limits.
