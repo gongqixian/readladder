@@ -5,7 +5,6 @@
 **Colorimetric card reader — any colour card, test strip or PDF reference → integer level, ΔE and an abstention flag.**
 
 [![Release](https://img.shields.io/github/v/release/gongqixian/readladder?color=2f6f4e)](https://github.com/gongqixian/readladder/releases/latest)
-[![Tests](https://github.com/gongqixian/readladder/actions/workflows/ci.yml/badge.svg)](https://github.com/gongqixian/readladder/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.9%2B-3776ab)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
