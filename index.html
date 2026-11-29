@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReadLadder · 浏览器判读</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="mark">RL</div>
+    <div>
+      <h1>ReadLadder <span>浏览器判读</span></h1>
+      <p>一张手机照片 · 冻结读出模型 · 不上传任何服务器</p>
+    </div>
+  </div>
+  <div class="pill"><span class="dot"></span> 本地计算 · CPU</div>
+</header>
+
+<main>
+  <section class="intro">
+    <h2>点四个角，读出甲流 / 乙流两条线</h2>
+    <p>这是同一套 <b>L4 光度归一 + 80 维条带特征 + 冻结逻辑回归</b> 的浏览器实现。自动字标检测与 ECC 精修在 Python 版里完成；这里用你点的卡盒四角做透视归一，省掉终端和安装。</p>
+    <div class="metrics">
+      <div><b>0.852</b><span>甲流 L4 AUC</span></div>
+      <div><b>0.917</b><span>甲流 L4 准确率</span></div>
+      <div><b>0.814</b><span>乙流 L4 AUC</span></div>
+      <div><b>n=60</b><span>留一交叉验证</span></div>
+    </div>
+  </section>
+
+  <section class="workspace">
+    <div class="panel stage-panel">
+      <div class="toolbar">
+        <button id="sampleBtn" class="btn primary">用示例照片</button>
+        <label class="btn ghost">上传照片<input id="fileInput" type="file" accept="image/*"></label>
+        <button id="resetBtn" class="btn ghost">重选四角</button>
+        <span id="hint" class="hint">先点「用示例照片」，或上传一张 Flu A+B 检测卡照片。</span>
+      </div>
+      <div id="stageWrap" class="stage-wrap">
+        <canvas id="stage"></canvas>
+        <div id="stageEmpty" class="stage-empty">
+          <div class="big">拖入照片，或点上方按钮</div>
+          <div>支持 jpg / png；照片只在本机浏览器里处理</div>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>按 <b>左上 → 右上 → 右下 → 左下</b> 点卡盒的四个角</li>
+        <li>点「开始判读」，得到甲流 / 乙流阴阳性与 1–10 级</li>
+        <li>分数绝对值 &lt; 0.35 会标「建议人工复核」</li>
+      </ol>
+      <div class="runrow">
+        <button id="runBtn" class="btn primary" disabled>开始判读</button>
+        <span id="quadInfo" class="mono">四角：0 / 4</span>
+      </div>
+    </div>
+
+    <aside class="panel result-panel">
+      <div class="panel-head"><h3>判读结果</h3><span id="elapsed" class="mono"></span></div>
+      <div id="result" class="result empty">还没有读数。选一张照片并点四个角。</div>
+    </aside>
+  </section>
+
+  <section class="notes">
+    <h3>这个页面和 Python 版是什么关系</h3>
+    <div class="grid3">
+      <div><h4>一样的</h4><p>L4 光度学（形态学平场、纸白 88 分位、对数光密度）、64×16 条带剖面、冻结权重、0.35 弃权阈值、1–10 级经验映射。</p></div>
+      <div><h4>不一样的</h4><p>浏览器版用手点四角代替字标模板搜索；没有 ECC 仿射精修。因此分数不会与 Python 版逐位相同，但同一张卡的方向应当一致。</p></div>
+      <div><h4>不做的</h4><p>不训练、不联网、不保存照片；只对 Flu A+B 卡盒的显色窗口做读数和质量提示，不构成诊断。</p></div>
+    </div>
+  </section>
+</main>
+<footer>ReadLadder 0.1.1 · 浏览器演示 · 权重来自 60 例临床手机照的留一交叉验证</footer>
+
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
