@@ -21,6 +21,12 @@ body{
 .brand h1{font-size:18px;margin:0;font-weight:750;letter-spacing:.2px}
 .brand h1 span{font-weight:400;color:var(--muted);font-size:14px;margin-left:6px}
 .brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.doclink{
+  font-size:12px;color:#333;border:1px solid var(--line);border-radius:999px;
+  padding:7px 12px;background:#fff;white-space:nowrap;text-decoration:none;
+}
+.doclink:hover{border-color:#bbb;color:#000}
 .pill{
   font-size:12px;color:#333;border:1px solid var(--line);border-radius:999px;
   padding:7px 12px;background:#fff;white-space:nowrap;
