@@ -37,7 +37,7 @@
 
 | 入口 | 打开 | 是什么 |
 |---|---|---|
-| **在线演示（推荐先看）** | [gongqixian.github.io/readladder/?v=3](https://gongqixian.github.io/readladder/?v=3) | 与本地平台共用同一份 `readladder/ui.html`；示例结果已内联，打开即出结果 |
+| **在线演示（推荐先看）** | [gongqixian.github.io/readladder/?v=3](https://gongqixian.github.io/readladder/?v=3) | 与本地平台共用同一份 `readladder/ui.html`；示例数据已内联，点「用示例照片试一下」即出结果 |
 | **单文件离线版** | [offline.html](https://gongqixian.github.io/readladder/offline.html) | 一个 HTML，保存后双击；现场/无网也能用 |
 | **README 镜像** | [readme.html](https://gongqixian.github.io/readladder/readme.html) | GitHub 打不开时的完整项目说明 |
 | **备用镜像** | [cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages](https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/) | github.io 被网络重置时的静态站备份 |
