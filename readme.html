@@ -666,7 +666,7 @@ python tests/test_calibration.py # 目标特异度阈值、分组重标定
 python tests/test_model_parity.py # web/model.js 与 npz 一致
 python tests/test_benchmark.py   # 公共基准 5/5
 </code></pre>
-<p>九个契约测试可直接运行；源码包附带 <code>.github/workflows/ci.yml</code> 模板（Ubuntu + Windows × Python 3.11/3.12）。公共基准是回归护栏，不是临床性能证明：</p>
+<p>CI 已启用：<code>.github/workflows/ci.yml</code> 在 Ubuntu 与 Windows、Python 3.11/3.12 上运行 <code>scripts/verify_all.py</code>，推送与 PR 都触发。公共基准是回归护栏，不是临床性能证明：</p>
 <pre><code class="language-bash">python -m benchmarks.run_public --json-out benchmarks/latest.json --markdown-out benchmarks/REPORT.md
 </code></pre>
 <h2 id="_15">架构</h2>
@@ -799,7 +799,7 @@ integrations/          DSH、WorkBuddy、通用 MCP 配置
 <ul>
 <li>平台只监听 <code>127.0.0.1</code>，照片不上传；<code>--host 0.0.0.0</code> 才会暴露到局域网（会打印 LAN 地址）。</li>
 <li>仓库内示例照片已做马赛克脱敏：手写受试者编号与医院名称不可读，只保留卡片与显色。</li>
-<li>原始临床影像（389 例 / 3,403 张）属于合作中心留档资料，<strong>不随仓库分发</strong>；构成与可复现边界见 <a href="DATA.md">DATA.md</a>，部署安全边界见 <a href="SECURITY.md">SECURITY.md</a>。</li>
+<li>原始临床影像（389 例 / 3,403 张）属于合作中心留档资料，<strong>不随仓库分发</strong>；构成与可复现边界见 <a href="DATA.md">DATA.md</a>，样本照片再分发边界见 <a href="NOTICE">NOTICE</a>，部署安全边界见 <a href="SECURITY.md">SECURITY.md</a>。</li>
 </ul>
 <h2 id="_18">边界与不适用</h2>
 <ol>
@@ -827,6 +827,8 @@ integrations/          DSH、WorkBuddy、通用 MCP 配置
   url     = {https://github.com/gongqixian/readladder}
 }
 </code></pre>
+<h2 id="_20">许可</h2>
+<p>代码、文档与合成基准采用 MIT（见 <a href="https://github.com/gongqixian/readladder/blob/main/LICENSE">LICENSE</a>）。仓库内四张脱敏样例的再分发边界见 <a href="NOTICE">NOTICE</a>；原始临床影像不随仓库分发。</p>
   </article>
 </main>
 <footer>ReadLadder 0.2.1 · 本页由仓库 README.md 生成 · 不是医疗器械，不做诊断</footer>
