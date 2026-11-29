@@ -2,72 +2,121 @@
 
 # ReadLadder · 比色卡判读平台
 
-**POCT colorimetric reader — 任意色卡 / 试纸 + 一份参照，读出整数等级、色差与弃权建议。**
+**手机拍一张色卡 / 试纸 + 一张参照，读出整数等级、CIEDE2000 色差与弃权建议。**
 
 [![Release](https://img.shields.io/github/v/release/gongqixian/readladder?color=2f6f4e)](https://github.com/gongqixian/readladder/releases/latest)
+[![Online](https://img.shields.io/badge/online-live-2f6f4e)](https://gongqixian.github.io/readladder/?v=3)
 [![Python](https://img.shields.io/badge/python-3.9%2B-3776ab)](pyproject.toml)
 [![MCP](https://img.shields.io/badge/MCP-5%20tools-6b4fbb)](docs/MCP.md)
+[![Agent Skill](https://img.shields.io/badge/agent-skill-6b4fbb)](SKILL.md)
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
-[**▶ 在线演示（单文件，免安装）**](https://gongqixian.github.io/readladder/offline.html) · [**备用镜像（jsDelivr）**](https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/) · [**项目说明镜像**](https://gongqixian.github.io/readladder/readme.html) · [平台截图](docs/images/ui-final.png) · [技术报告](docs/report/ReadLadder-technical-report-zh.docx)
+[**▶ 在线体验**](https://gongqixian.github.io/readladder/?v=3) · [**⬇ Windows 一键包**](https://github.com/gongqixian/readladder/releases/latest) · [**🧩 MCP 插件**](docs/MCP.md) · [**🧠 Agent Skill**](SKILL.md) · [**📄 技术报告**](docs/report/ReadLadder-technical-report-zh.docx)
 
 </div>
 
-> **先看这个**：[gongqixian.github.io/readladder/offline.html](https://gongqixian.github.io/readladder/offline.html) — 单文件、无外部依赖；选示例照片一键出甲流/乙流读数，上传照片时点卡盒四角。不需要终端、不需要装 Python。界面与本地平台是同一份 `ui.html`；下面的本地版多出自动字标、ECC、PDF 参照、批量与 MCP。
+> **30 秒**：打开在线页，点「用示例照片试一下」，直接得到甲流/乙流读数。不需要终端，不需要装 Python。
 >
-> **如果这个链接过一段时间打不开**：静态站点本身不会到期，通常是 github.io 在当前网络被重置。用 [jsDelivr 备用镜像](https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/)；还可以下载 [单文件离线版](https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/offline.html)（或 [Pages 版](https://gongqixian.github.io/readladder/offline.html)），保存到本地后双击打开，不需要网络。
+> **只想看这个项目解决了什么**：同一张现场照片、同一个冻结模型，只改输入处理，甲流阳性判读 AUC 从 **0.679 升到 0.852**、准确率从 **0.650 升到 0.917**；把权重原样搬到另一家医院，排序还在（AUC 0.710），但阈值全废（灵敏度 0.222）。这类结论在只报一个总分的评测里看不到。
 >
-> **GitHub 页面打不开？** github.com 在部分网络下会连接超时；README 的完整镜像在 [gongqixian.github.io/readladder/readme.html](https://gongqixian.github.io/readladder/readme.html)，内容与图片一致。
+> **GitHub 页面打不开？** github.com 在部分网络下会连接超时；完整 README 镜像在 [gongqixian.github.io/readladder/readme.html](https://gongqixian.github.io/readladder/readme.html)，内容与图片一致。
 
 ---
 
+## 30 秒看懂
+
+<img src="docs/images/demo.gif" width="1200" alt="本地平台真实运行：同一张照片、五档输入、五档分数">
+
+同一张 S008 现场照片，同一个冻结模型：L0 原图判为阴性，L4 光度归一后判为甲流阳性。中间四档没有换模型、没有调阈值、没有加数据。GIF 由本地平台 127.0.0.1:8770 的真实运行画面逐帧合成，点结果行可展开 L0–L4 五档。
+
+## 全部入口（一屏找齐）
+
+下面每一行都对应仓库里的文件或 GitHub Release；完整路径与验证命令见 [docs/ENTRYPOINTS.md](docs/ENTRYPOINTS.md)。
+
+### 直接体验（零安装）
+
+| 入口 | 打开 | 是什么 |
+|---|---|---|
+| **在线演示（推荐先看）** | [gongqixian.github.io/readladder/?v=3](https://gongqixian.github.io/readladder/?v=3) | 与本地平台共用同一份 `readladder/ui.html`；示例结果已内联，打开即出结果 |
+| **单文件离线版** | [offline.html](https://gongqixian.github.io/readladder/offline.html) | 一个 HTML，保存后双击；现场/无网也能用 |
+| **README 镜像** | [readme.html](https://gongqixian.github.io/readladder/readme.html) | GitHub 打不开时的完整项目说明 |
+| **备用镜像** | [cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages](https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/) | github.io 被网络重置时的静态站备份 |
+
+### 装到本机（完整能力）
+
+| 入口 | 打开 / 命令 | 说明 |
+|---|---|---|
+| **Windows 完整版** | [Release: `readladder-0.1.1-win.zip`](https://github.com/gongqixian/readladder/releases/latest) | 解压后双击 `ReadLadder\ReadLadder.exe`；内置 Python、numpy/OpenCV、PyMuPDF；无终端、无需联网 |
+| **pip（macOS / Linux）** | `python -m pip install "readladder[pdf] @ git+https://github.com/gongqixian/readladder.git"` | 已有 Python 的环境；获得 CLI、HTTP、MCP |
+| **源码开发** | `git clone …` + `pip install -e ".[pdf,dev]"` | 可跑四个契约测试、改 README/UI/模型 |
+| **本地平台** | [http://127.0.0.1:8770](http://127.0.0.1:8770) | `python -m readladder serve --open`；比在线版多自动字标、ECC、PDF 参照、批量 |
+
+### 接进 Agent（MCP / Skill / 插件）
+
+| 入口 | 文件 / 命令 | 能力 |
+|---|---|---|
+| **MCP 服务器（5 工具）** | [docs/MCP.md](docs/MCP.md) · [integrations/mcp-stdio.json](integrations/mcp-stdio.json) | `read`, `read_base64`, `batch`, `colorcard`, `health`；stdio JSON-RPC 2024-11-05 |
+| **Agent Skill** | [SKILL.md](SKILL.md) · [scripts/install_skill.ps1](scripts/install_skill.ps1) | 装到技能目录后，agent 知道何时调用、怎么解读、何时拒识 |
+| **WorkBuddy / CodeBuddy 插件** | [integrations/workbuddy](integrations/workbuddy) | `plugin.json` + `mcp-config.json` + `skills/readladder` 一整包 |
+| **DSH（DeepSeek Harness）** | [integrations/dsh-mcp.patch.yml](integrations/dsh-mcp.patch.yml) | Settings 添加，或并入 `cordis.patch.yml` |
+| **通用 MCP JSON** | [integrations/mcp-stdio.json](integrations/mcp-stdio.json) | Claude Desktop / Cursor / 其它支持 stdio 的宿主 |
+
+### 文档、报告与发布
+
+| 想找什么 | 文件 |
+|---|---|
+| 安装 / 启动 / 排错 | [docs/INSTALL.md](docs/INSTALL.md) |
+| 平台用法 / HTTP API / CSV 字段 | [docs/USAGE.md](docs/USAGE.md) |
+| MCP 五工具、宿主注册、错误码 | [docs/MCP.md](docs/MCP.md) |
+| 全部指标、拒识曲线、跨中心、负结果 | [docs/BENCHMARKS.md](docs/BENCHMARKS.md) |
+| 两条路径、L0–L4、特征与阈值 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| 常见问题与边界 | [docs/FAQ.md](docs/FAQ.md) |
+| 技术报告（7 章 / 13 表 / 2 图） | [ReadLadder-technical-report-zh.docx](docs/report/ReadLadder-technical-report-zh.docx) |
+| 一页纸摘要 | [ReadLadder-one-pager-zh.docx](docs/report/ReadLadder-one-pager-zh.docx) |
+| 变更记录 | [CHANGELOG.md](CHANGELOG.md) |
+| 发布包与 sha256 | [Release v0.1.1](https://github.com/gongqixian/readladder/releases/tag/v0.1.1) · [SHA256SUMS.txt](https://github.com/gongqixian/readladder/releases/download/v0.1.1/SHA256SUMS.txt) |
+
 ## 这是什么
 
-手机拍一张试纸或色卡，最难的不是"看出颜色"，而是**说清这个读数有多可信**。ReadLadder 把这件事拆成两条路：
+手机拍一张试纸或色卡，最难的不是“看出颜色”，而是**说清这个读数有多可信**。ReadLadder 把这件事拆成两条路：
 
 - **通用模式（reference-driven）**：你上传要判读的照片，再上传一张**比色示例**——色卡照片、分级试纸、说明书里的 PDF 页，或之前保存的色阶 JSON。参照定义了 1…N 级的颜色，平台把样品显色区匹配到这套色阶上，给出**最接近的整数等级、CIEDE2000 色差、次近等级与弃权建议**。不依赖品牌、不依赖固定卡型、不需要训练。
 - **Flu A+B 专用模式（validated）**：针对甲/乙型流感抗原检测卡的冻结读出模型，输出阴阳性 + 1–10 整数等级（附 ±1 区间）、质量告警与 L0–L4 五档归因。全部指标由 60 例真实临床手机照留一交叉验证给出。
 
 两种模式共用一套内核：白平衡 → 卡面定位 → 显色区定位 → 颜色匹配或冻结读出 → 质量与弃权。**所有计算在本机完成**，照片不上传。
 
-> 这不是医疗器械，也不做诊断。它做的是"把一张照片变成可复核的读数"，并明确告诉你哪些读数不该被采信。
+> 这不是医疗器械，也不做诊断。它做的是“把一张照片变成可复核的读数”，并明确告诉你哪些读数不该被采信。
 
-> README 里的平台截图全部来自本地平台的真实运行（127.0.0.1:8770），不是合成图。在线页与本地页共用同一份 `ui.html`：同一套双 tab、上传区、结果表、五档详情和 CSV；适配层只把服务端调用换成浏览器内计算。示例照片返回与本机逐位一致的读数；上传照片用点四角代替自动字标/ECC。功能边界见下表。想零安装体验，用上面的[在线演示](https://gongqixian.github.io/readladder/offline.html)；想读完整文档又打不开 GitHub，用[项目说明镜像](https://gongqixian.github.io/readladder/readme.html)。
+## 0.1.1 整合了什么
 
-## 30 秒看懂
+这一版的重点不是再加一个模型，而是把**同一套能力装进不同入口**，并让每个入口都能被验证：
 
-<img src="docs/images/demo.gif" width="1200" alt="本地平台真实运行：同一张照片、五档输入、五档分数">
-
-同一张 S008 现场照片，同一个冻结模型：L0 原图判为阴性，L4 光度归一后判为甲流阳性。中间四档没有换模型、没有调阈值、没有加数据。截图是本地平台 127.0.0.1:8770 的实际运行结果，点结果行展开 L0–L4 五档。
-
-### 本地完整版和在线演示，差在哪
-
-在线页是**同一份 `ui.html` + 纯浏览器适配层**，没有 Python 服务端；本地完整版是**同一份 UI + 完整服务端**。两者不是两套界面，边界在功能，不在读数：
-
-| 能力 | 本地完整版（8770） | 在线演示 |
+| 改进 | 落点 | 现在是什么样 |
 |---|---|---|
-| 自动字标检测 + ECC 精修 | 有 | 手点卡盒四角代替 |
-| 通用比色卡图片 / JSON 参照 | 有 | 支持（浏览器内提色阶 + ΔE00） |
-| 线条卡 / PDF 参照 | 有 | 不做 |
-| 批量、CLI、MCP 五工具 | 有 | 不做（CSV 可导出当前结果） |
-| 安装 | 解压双击 ReadLadder.exe | 打开网页 |
-| L4 光度学 + 64×16 特征 + 冻结权重 | 同一套 | 同一套 |
-
-在线页不是“另一个简化算法”，只是把服务端能力换成浏览器实现，保留一条可零安装验证的推理链。示例照片走预计算结果，上传照片走同一套 L4 + 80 维 + 冻结权重。
+| **在线 / 离线 / 本地共用一套 UI** | `readladder/ui.html` · `web/index.html` · `web/offline.html` | 双 tab、上传区、参照色阶、结果表、五档详情、CSV 完全同构；适配层只把服务端调用换成浏览器内计算 |
+| **示例结果内联，在线页不再“过一会儿就失效”** | `web/sample_data.js` · `web/sample_result.json` | 示例照片与预计算读数一起打包；点按钮不再依赖第二次网络请求 |
+| **README 里的 GIF 是真实平台画面** | [docs/images/demo.gif](docs/images/demo.gif) | 4 帧、1200×808，由本地 8770 的真实操作逐帧合成，不是静态摆拍 |
+| **架构图改为矢量图并放大** | [docs/images/architecture.svg](docs/images/architecture.svg) | 1400×820，README 中按 1200 宽显示，缩放不糊 |
+| **PDF 参照直接读矢量色条** | `readladder/colorcard.py` → `extract_pdf_palette` | 不渲染整页、不靠 OCR；BLUE LATEX 色卡实测 10 级，浅→深顺序正确 |
+| **线条型色卡也能读** | `readladder/colorcard.py` → `extract_line_levels` | 红色橡胶色卡实测 10 条、步长 109 px；不再是“参照载入失败” |
+| **Web 导出 CSV 表头中文化** | `readladder/ui.html` | 文件名 / 结论 / 甲流等级 / 甲流阳性 / … / 质量标记 / 耗时(ms) |
+| **Windows 双击即用，无终端** | `scripts/launcher.cs` · Release 内 `ReadLadder.exe` | 原生 winexe：起 `pythonw`、探测 8770、开浏览器；不用命令行 |
+| **Agent 入口齐全** | `SKILL.md` · `integrations/` · `readladder/mcp_server.py` | 5 个 MCP 工具、Agent Skill、WorkBuddy/CodeBuddy 插件、DSH 配置四件套 |
+| **文档镜像与发布校验** | `docs/` · `web/readme.html` · `SHA256SUMS.txt` | GitHub 打不开也能读；Windows / 源码包均有 sha256 |
 
 ## 为什么值得一看
 
 1. **可归因，而不只是一个准确率。** Flu A+B 路径把同一张照片拆成 L0–L4 五档输入（原图 / 裁卡 / 字标归一 / ECC 精修 / 光度归一），同一个冻结模型各读一次。甲流阳性判读 AUC 从 **0.679 升到 0.852**、准确率 **0.650 → 0.917**，权重一次没改。这说明错误来自采集管线，而不是模型容量——这类结论在只报一个总分的评测里看不到。
 2. **不伪造精度。** 平台对外只报整数等级：1–10 级直接做保序回归，±1 级命中只有 0.43；改成 8 档经验映射后是 0.83 / 0.78。所以 UI、CLI、CSV 全部输出 `9 级 ±1`，不输出两位小数。
-3. **弃权是一等公民。** 通用模式在色差太近（margin < 2）或太远（ΔE > 12）时直接判"需人工复核"；Flu A+B 模式在 |score| < 0.35 时弃权。宁可少答，不假装确定。
-4. **一套代码，三个入口。** 浏览器平台、命令行批量、MCP 插件（5 个工具）共用同一个内核；agent 装上就能读色卡。
+3. **弃权是一等公民。** 通用模式在色差太近（margin < 2）或太远（ΔE > 12）时直接判“需人工复核”；Flu A+B 模式在 |score| < 0.35 时弃权。宁可少答，不假装确定。
+4. **一套内核，四层入口。** 浏览器平台、命令行批量、MCP 五工具、Agent Skill / 插件共用同一个包；不是四个各写一遍的演示。
 
 ## 60 秒上手
 
 **Windows（下载即用，无终端）**
 
 1. 到 [Releases](https://github.com/gongqixian/readladder/releases/latest) 下载 `readladder-0.1.1-win.zip`，解压到任意目录。
-2. 双击 `ReadLadder\ReadLadder.exe`。压缩包内已含 Python 运行时与 numpy/OpenCV，不需要另装 Python、不联网；双击后不会弹出终端窗口，浏览器会自动打开。若系统拦截 exe，可改双击 `ReadLadder\scripts\start_platform.vbs`。
+2. 双击 `ReadLadder\ReadLadder.exe`。压缩包内已含 Python 运行时与 numpy/OpenCV/PyMuPDF，不需要另装 Python、不联网；双击后不会弹出终端窗口，浏览器会自动打开。若系统拦截 exe，可改双击 `ReadLadder\scripts\start_platform.vbs`。
 3. 浏览器自动打开 [http://127.0.0.1:8770](http://127.0.0.1:8770)。已在运行则只开浏览器，不会重复起服务。
 
 **macOS / Linux**
@@ -115,7 +164,7 @@ python -m readladder serve --open
 | ΔE00 | 与最近参照色的 CIEDE2000；括号里是次近等级与距离 |
 | 判定 | `匹配`，或 `需人工复核`（margin < 2 或最佳 ΔE > 12） |
 
-右上角可导出 CSV；页脚常驻显示"照片只在本机计算"。
+右上角可导出 CSV；页脚常驻显示“照片只在本机计算”。
 
 ### Flu A+B：专用模型
 
@@ -144,8 +193,8 @@ python -m readladder serve --open
 
 - **level / palette_n**：`7 / 10 级`。等级是整数，不四舍五入成小数分数。
 - **delta_e**：与最近参照色的色差。< 2 肉眼几乎同色；2–12 可判但需说明；> 12 表示样品显色落在参照色阶之外。
-- **margin**：最佳与次近色差之差。< 2 时等级不可靠，应回答"介于 X 与 Y 级之间"。
-- **abstain**：`true` 时直接给"需人工复核"，不要替用户定级。
+- **margin**：最佳与次近色差之差。< 2 时等级不可靠，应回答“介于 X 与 Y 级之间”。
+- **abstain**：`true` 时直接给“需人工复核”，不要替用户定级。
 
 ### Flu A+B（JSON，节选）
 
@@ -161,7 +210,7 @@ python -m readladder serve --open
 }
 ```
 
-`score` 是内部线性读数，只用于解释与排序，**不对用户报小数**；对外口径是"阴阳性 + 等级 ±1 + 是否弃权"。质量告警（`wordmark_weak` / `alignment_weak` / `blurry` / `glare`）出现时，结论不可信。
+`score` 是内部线性读数，只用于解释与排序，**不对用户报小数**；对外口径是“阴阳性 + 等级 ±1 + 是否弃权”。质量告警（`wordmark_weak` / `alignment_weak` / `blurry` / `glare`）出现时，结论不可信。
 
 ## 命令行
 
@@ -180,9 +229,11 @@ python -m readladder batch photos/ --out cohort.csv
 python -m readladder serve --port 8770 --open
 ```
 
-`colorcard` 的 CSV 表头：`file,ok,level,reference_hex,sample_hex,delta_e,verdict`。
+`colorcard` 的 CLI CSV 字段：`file,ok,level,reference_hex,sample_hex,delta_e,verdict`（字段名保留英文，方便脚本消费）；Web 平台导出的 CSV 表头已中文化。
 
-## 作为 Agent 插件（MCP）
+## 接进 Agent
+
+### 5 个 MCP 工具
 
 ```bash
 python -m readladder mcp     # stdio JSON-RPC，协议 2024-11-05
@@ -192,7 +243,7 @@ python -m readladder mcp     # stdio JSON-RPC，协议 2024-11-05
 |---|---|---|
 | `readladder_read_image` | `image_path` | Flu A+B 判读（路径） |
 | `readladder_read_image_base64` | `image_base64` | Flu A+B 判读（data URL / base64） |
-| `readladder_read_batch` | `directory`, `limit` | 目录批量判读 |
+| `readladder_read_batch` | `directory`, `pattern`, `limit` | 目录批量判读 |
 | **`readladder_colorcard`** | `image_path`, `reference_path`, `order` | **任意色卡 / 试纸 + 参照** |
 | `readladder_health` | — | 版本、可用模式 |
 
@@ -203,19 +254,24 @@ python -m readladder mcp     # stdio JSON-RPC，协议 2024-11-05
   "mcpServers": {
     "readladder": {
       "command": "python",
-      "args": ["-m", "readladder.mcp_server"],
-      "env": { "PYTHONPATH": "/absolute/path/to/readladder" }
+      "args": ["-m", "readladder.mcp_server"]
     }
   }
 }
 ```
 
-- **DSH**：Settings → MCP 服务器 → 添加；或合并 `integrations/dsh-mcp.patch.yml`。
-- **WorkBuddy / CodeBuddy**：自定义连接器粘贴上面的 JSON；插件包在 `integrations/workbuddy/`，含 `plugin.json`、`mcp-config.json` 与技能定义。
-- **Claude Code**：`claude mcp add readladder -- python -m readladder.mcp_server`。
-- **技能（可选）**：`scripts/install_skill.ps1` 会把 `SKILL.md` 装到 `~/.dsh/skills/readladder`，agent 便知道何时该用、怎么解读。
+Windows 一键包用包内 Python（`command` 换成 `C:\\path\\to\\ReadLadder\\python\\python.exe`，`env.PYTHONPATH` 换成 `C:\\path\\to\\ReadLadder`）；pip 安装则上面的通用写法即可。
 
-更多宿主与排错见 [docs/MCP.md](docs/MCP.md)。
+### 四种宿主入口
+
+| 宿主 | 怎么接 |
+|---|---|
+| **Claude Code** | `claude mcp add readladder -- python -m readladder.mcp_server` |
+| **DSH** | Settings → MCP 服务器 → 添加；或把 [integrations/dsh-mcp.patch.yml](integrations/dsh-mcp.patch.yml) 并入 `cordis.patch.yml` |
+| **WorkBuddy / CodeBuddy** | 桌面端「专家·技能·连接器 → 自定义连接器」粘贴 [mcp-stdio.json](integrations/mcp-stdio.json)；CLI 插件包在 [integrations/workbuddy](integrations/workbuddy) |
+| **Agent Skill** | 运行 [scripts/install_skill.ps1](scripts/install_skill.ps1)，把 [SKILL.md](SKILL.md) 装到 `~/.dsh/skills/readladder`；其它宿主可手动复制 |
+
+更多宿主、返回格式与排错见 [docs/MCP.md](docs/MCP.md)；WorkBuddy 插件结构见 [integrations/README.md](integrations/README.md)。
 
 ## 精度与验证
 
@@ -257,7 +313,7 @@ python tests/test_colorcard.py   # 合成 10 级色阶、第 7 级命中、JSON 
 
 | 模块 | 职责 |
 |---|---|
-| `readladder/colorcard.py` | 通用：色阶提取（轮廓 / 连通域 / k-means 回退）、PDF 渲染、白平衡、显色区定位、CIEDE2000 匹配 |
+| `readladder/colorcard.py` | 通用：色阶提取（色块 / PDF 矢量 / 线条卡）、白平衡、显色区定位、CIEDE2000 匹配 |
 | `readladder/core.py` | Flu A+B：五档几何、光密度剖面、冻结读出、质量评估、整数等级映射 |
 | `readladder/card.py` | 中文路径安全读写、卡面轮廓多假设检测 |
 | `readladder/text_anchor.py` / `wm_frame.py` / `ladder.py` | 字标定位、规范帧变换、平场与纸白归一 |
@@ -268,7 +324,7 @@ python tests/test_colorcard.py   # 合成 10 级色阶、第 7 级命中、JSON 
 设计取舍：
 
 - **先修输入，再谈模型。** L1（只裁卡）几乎无增益、L2（字标归一）拿回大部分提升，说明瓶颈是几何与光度，不是分类器。
-- **冻结权重。** 五档共用同一组权重、同一套超参，只改输入；否则"提升"无法归因。
+- **冻结权重。** 五档共用同一组权重、同一套超参，只改输入；否则“提升”无法归因。
 - **整数等级。** 10 级保序回归在 60 例上 ±1 命中仅 0.43；8 档经验映射达到 0.83/0.78。宁可粗一点，也不把噪声当精度。
 - **通用模式不训练。** 参照本身就是模型：换卡只换参照，零样本即可用。代价是它做颜色匹配，不做检测化学。
 
@@ -281,9 +337,26 @@ readladder/            包本体（内核、服务、CLI、MCP）
 samples/               4 张已脱敏示例照片
 tests/                 4 个契约测试
 scripts/               无终端启动器、快捷方式、技能安装
-docs/                  安装 / 使用 / MCP / 基准 / 架构 / FAQ / 技术报告
+docs/                  安装 / 使用 / MCP / 基准 / 架构 / FAQ / 入口索引 / 技术报告
+web/                   在线页、单文件离线版、README 镜像与静态资源
 integrations/          DSH、WorkBuddy、通用 MCP 配置
 ```
+
+入口文件对照：
+
+| 入口 | 文件 |
+|---|---|
+| 在线页 | `web/index.html` + `web/online_adapter.js` + `web/sample_data.js` |
+| 单文件离线页 | `web/offline.html` |
+| 本地平台 UI | `readladder/ui.html` |
+| HTTP 服务 | `readladder/server.py` |
+| CLI | `readladder/cli.py` |
+| MCP | `readladder/mcp_server.py` |
+| Skill | `SKILL.md` + `scripts/install_skill.ps1` |
+| WorkBuddy 插件 | `integrations/workbuddy/.workbuddy-plugin/` |
+| DSH 配置 | `integrations/dsh-mcp.patch.yml` |
+| Windows 启动器 | `scripts/launcher.cs`（Release 内为编译好的 `ReadLadder.exe`） |
+| 全部入口索引 | `docs/ENTRYPOINTS.md` |
 
 ## 隐私与数据
 
@@ -318,13 +391,3 @@ integrations/          DSH、WorkBuddy、通用 MCP 配置
   url     = {https://github.com/gongqixian/readladder}
 }
 ```
-
-技术报告（中文，含完整表格、置信区间、失败归因与复现步骤）：[docs/report/ReadLadder-technical-report-zh.docx](docs/report/ReadLadder-technical-report-zh.docx)；一页纸：[docs/report/ReadLadder-one-pager-zh.docx](docs/report/ReadLadder-one-pager-zh.docx)。
-
-## 许可
-
-代码以 [MIT](LICENSE) 许可发布。示例照片为脱敏后的临床留档影像，仅用于测试与演示，不随代码授权再分发。
-
-## 致谢
-
-临床影像来自杭州市第一人民医院与湖南省儿童医院甲/乙型流感抗原试剂临床试验的留档照片（已脱敏）。感谢合作中心允许将这些影像用于方法学研究；原始数据不公开。

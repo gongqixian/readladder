@@ -1,20 +1,18 @@
 # DSH（DeepSeek Harness）MCP 入口
-# 两种接法，任选其一：
-# A. Settings → MCP 服务器 → 添加（运行时生效，无需重启）：
-#    transport: stdio
-#    command:   C:\Users\巩祺贤\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe
-#    args:      -m  readladder.mcp_server
-#    env:       PYTHONPATH=C:\Users\巩祺贤\Documents\deepseek-harness\default-workspace\output\readladder_2026\pkg;C:\Users\巩祺贤\Documents\deepseek-harness\default-workspace\output\pylibs
-# B. 或写进 profile 的 cordis.patch.yml（改完需重启 DSH）：
+#
+# 把 <PYTHON> 换成本机 Python 绝对路径，把 <READLADDER_DIR> 换成仓库根目录或
+# Windows 一键包根目录（含 readladder/ 的那一层）。
+# A. 推荐：Settings → MCP 服务器 → 添加，transport=stdio，command/args/env 照下面填。
+# B. 或写入 profile 的 cordis.patch.yml，然后重启 DSH。
 
 - id: mcp
   config:
     servers:
       readladder:
         transport: stdio
-        command: 'C:\\Users\\巩祺贤\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe'
+        command: '<PYTHON>'
         args: ['-m', 'readladder.mcp_server']
         env:
-          PYTHONPATH: 'C:\\Users\\巩祺贤\\Documents\\deepseek-harness\\default-workspace\\output\\readladder_2026\\pkg;C:\\Users\\巩祺贤\\Documents\\deepseek-harness\\default-workspace\\\\output\\\\pylibs'
+          PYTHONPATH: '<READLADDER_DIR>'
           PYTHONIOENCODING: 'utf-8'
         startupTimeoutMs: 30000

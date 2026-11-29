@@ -31,7 +31,35 @@ All notable changes to this project are documented here. The format follows
   and CSV all report `N / M` instead of two-decimal scores.
 - Version bumped to 0.1.1.
 
+### Documentation
+
+- New [`docs/ENTRYPOINTS.md`](docs/ENTRYPOINTS.md) is now the canonical index for
+  every entry: online demo, single-file offline page, Windows bundle, pip/source,
+  local platform, MCP server, agent skill, WorkBuddy/CodeBuddy plugin, DSH
+  snippet, documentation, reports and release checksums.
+- `README.md` was restructured around a one-screen entry table, a 0.1.1 change
+  table, a shorter quick start and an explicit file-to-entry map. `README.en.md`
+  mirrors the same entry points.
+- Public integration templates now use `<PYTHON>` / `<READLADDER_DIR>`
+  placeholders instead of one machine's absolute paths; the WorkBuddy plugin
+  config follows the same rule.
+
 ### Fixed
+
+- PDF references now read vector colour bars directly (`extract_pdf_palette`)
+  instead of rendering the page and hoping the generic swatch detector finds
+  them; line-based colour cards are extracted by `extract_line_levels`. Both
+  paths return ordered levels and structured errors instead of a bare 500.
+- Web CSV exports use Chinese column headers; JSON references without `lab`
+  fields are normalised before matching, so a saved palette no longer raises
+  `KeyError`.
+- The browser page, offline page and local platform now share one `ui.html`;
+  the example photo and its pre-computed result are inlined in
+  `web/sample_data.js`, so the Pages demo no longer expires after a second
+  request is reset.
+- The Windows bundle ships a native no-console `ReadLadder.exe` (compiled from
+  `scripts/launcher.cs`) and PyMuPDF, and the README/GIF/architecture links are
+  mirrored in `web/readme.html` for networks where github.com is unreachable.
 
 - The model endpoint rejected raw base64 payloads from the browser (it treated
   the string as a file path and returned 500). Payloads without a data-URL

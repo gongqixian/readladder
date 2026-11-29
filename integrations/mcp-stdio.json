@@ -2,13 +2,12 @@
   "mcpServers": {
     "readladder": {
       "type": "stdio",
-      "command": "C:\\Users\\巩祺贤\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe",
+      "command": "python",
       "args": [
         "-m",
         "readladder.mcp_server"
       ],
       "env": {
-        "PYTHONPATH": "C:\\Users\\巩祺贤\\Documents\\deepseek-harness\\default-workspace\\output\\readladder_2026\\pkg;C:\\Users\\巩祺贤\\Documents\\deepseek-harness\\default-workspace\\output\\pylibs",
         "PYTHONIOENCODING": "utf-8"
       }
     }

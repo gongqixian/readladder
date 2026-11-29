@@ -2,14 +2,16 @@
 
 # ReadLadder
 
-**Zero-install browser demo (single file):** https://gongqixian.github.io/readladder/offline.html  
-**CDN mirror:** https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/
-
-**Colorimetric card reader — any colour card, test strip or PDF reference → integer level, ΔE and an abstention flag.**
+**Colorimetric card reader — any colour card, test strip or PDF reference → integer level, ΔE00 and an abstention flag.**
 
 [![Release](https://img.shields.io/github/v/release/gongqixian/readladder?color=2f6f4e)](https://github.com/gongqixian/readladder/releases/latest)
+[![Online](https://img.shields.io/badge/online-live-2f6f4e)](https://gongqixian.github.io/readladder/?v=3)
 [![Python](https://img.shields.io/badge/python-3.9%2B-3776ab)](pyproject.toml)
+[![MCP](https://img.shields.io/badge/MCP-5%20tools-6b4fbb)](docs/MCP.md)
+[![Agent Skill](https://img.shields.io/badge/agent-skill-6b4fbb)](SKILL.md)
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
+
+[**▶ Online demo**](https://gongqixian.github.io/readladder/?v=3) · [**⬇ Windows bundle**](https://github.com/gongqixian/readladder/releases/latest) · [**🧩 MCP**](docs/MCP.md) · [**🧠 Agent Skill**](SKILL.md) · [**📄 Technical report**](docs/report/ReadLadder-technical-report-zh.docx)
 
 </div>
 
@@ -21,6 +23,21 @@ ReadLadder reads phone photos of colorimetric cards and lateral-flow strips. It 
 - **Flu A+B (validated).** A frozen readout model for influenza A/B antigen cassettes: positivity, integer grade 1–10 with a ±1 range, quality flags, and an L0–L4 conditioning breakdown.
 
 Everything runs locally on CPU with numpy + OpenCV; no pretrained weights, no GPU, no upload.
+
+## All entry points
+
+| Entry | Open / command | What it is |
+|---|---|---|
+| **Online demo** | <https://gongqixian.github.io/readladder/?v=3> | Same `readladder/ui.html` as the local platform; sample result is inlined, so it opens without a second request |
+| **Single-file offline** | <https://gongqixian.github.io/readladder/offline.html> | One HTML file; save and double-click; works without network |
+| **README mirror** | <https://gongqixian.github.io/readladder/readme.html> | Full project page when github.com is unreachable |
+| **Windows bundle** | [Release `readladder-0.1.1-win.zip`](https://github.com/gongqixian/readladder/releases/latest) | Unzip and double-click `ReadLadder.exe`; bundled Python + numpy/OpenCV/PyMuPDF; no terminal |
+| **pip / source** | `python -m pip install "readladder[pdf] @ git+https://github.com/gongqixian/readladder.git"` | CLI, HTTP, MCP; `python -m readladder serve --open` |
+| **MCP server** | `python -m readladder.mcp_server` | 5 tools: read, read_base64, batch, colorcard, health |
+| **Agent Skill** | [SKILL.md](SKILL.md) · [install_skill.ps1](scripts/install_skill.ps1) | Teaches an agent when to call, how to interpret, when to abstain |
+| **WorkBuddy / CodeBuddy plugin** | [integrations/workbuddy](integrations/workbuddy) | plugin.json + mcp-config.json + skills |
+| **DSH** | [dsh-mcp.patch.yml](integrations/dsh-mcp.patch.yml) | Settings → MCP servers, or merge into `cordis.patch.yml` |
+| **Docs** | [INSTALL](docs/INSTALL.md) · [USAGE](docs/USAGE.md) · [MCP](docs/MCP.md) · [BENCHMARKS](docs/BENCHMARKS.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) · [FAQ](docs/FAQ.md) | Everything, including the full entry index in [docs/ENTRYPOINTS.md](docs/ENTRYPOINTS.md) |
 
 ## Quick start
 
@@ -38,7 +55,7 @@ On Windows, unzip the release and double-click `ReadLadder.exe`; it is a native 
 - **Attribution, not just an accuracy number.** The same frozen model reads every photo five times — raw frame, card crop, wordmark-normalised frame, ECC-refined frame, photometrically normalised frame (L0–L4). On 60 clinical phone photos, influenza A positivity AUC rises from **0.679 to 0.852** and accuracy from **0.650 to 0.917** without touching a single weight.
 - **No fake precision.** Ordinal regression on 1–10 grades reaches only 0.43 ±1 agreement; an 8-bin empirical mapping reaches 0.83 / 0.78. The UI, CLI and CSV therefore report `grade ±1`, never two-decimal scores.
 - **Abstention is a feature.** A call is withheld when the best and runner-up colours are too close (margin < 2) or the sample lies outside the reference scale (ΔE > 12), and when the model score is near the decision boundary (|score| < 0.35).
-- **Three entry points, one core.** Browser platform, CLI/batch, and an MCP server with five tools for agent hosts.
+- **Four entry layers, one core.** Browser, CLI/batch, a five-tool MCP server, and an agent skill/plugin all use the same package.
 
 ## Benchmarks (n=60, leave-one-out)
 
@@ -57,7 +74,7 @@ Cross-centre transfer (zero retraining): 0.920 AUC on the 173 held-out subjects 
 python -m readladder mcp
 ```
 
-Tools: `readladder_read_image`, `readladder_read_image_base64`, `readladder_read_batch`, `readladder_colorcard`, `readladder_health`. Register with any stdio MCP host; see [docs/MCP.md](docs/MCP.md).
+Tools: `readladder_read_image`, `readladder_read_image_base64`, `readladder_read_batch`, `readladder_colorcard`, `readladder_health`. Register with any stdio MCP host; see [docs/MCP.md](docs/MCP.md). The agent skill lives in [SKILL.md](SKILL.md), and the WorkBuddy/CodeBuddy plugin in [integrations/workbuddy](integrations/workbuddy).
 
 ## Limitations
 
@@ -78,5 +95,3 @@ Tools: `readladder_read_image`, `readladder_read_image_base64`, `readladder_read
   url     = {https://github.com/gongqixian/readladder}
 }
 ```
-
-MIT for code; sample photographs are redacted clinical archive images, provided for testing only. Chinese README: [README.md](README.md).
