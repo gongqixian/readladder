@@ -112,7 +112,8 @@ def check_syntax():
     if not node:
         print("SKIP javascript syntax (node not found)")
         return
-    js_files = ["web/online_adapter.js", "web/model.js"]
+    js_files = [rel for rel in ("web/online_adapter.js", "web/model.js")
+                if os.path.isfile(os.path.join(ROOT, rel))]
     ui = _read("readladder/ui.html")
     scripts = re.findall(r"<script>(.*?)</script>", ui, re.S)
     temp = None
@@ -138,6 +139,9 @@ def check_syntax():
 
 
 def check_generated(version):
+    if not os.path.isdir(os.path.join(ROOT, "web")):
+        print("SKIP generated web assets (this bundle has no web/)")
+        return
     checks = [
         ("web/index.html", "比色卡判读平台 · %s" % version),
         ("web/online_adapter.js", 'version:"%s"' % version),

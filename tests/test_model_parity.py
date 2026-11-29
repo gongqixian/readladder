@@ -71,6 +71,9 @@ def test_grade_decision():
 
 
 def main():
+    if not os.path.isfile(MODEL_JS):
+        print("model parity: SKIP (web/model.js is not in this distribution bundle)")
+        return 0
     test_model_literals()
     test_grade_literals()
     test_grade_decision()
