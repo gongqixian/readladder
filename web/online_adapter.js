@@ -536,7 +536,7 @@
         var res=new Response(blob,{status:200,headers:{"Content-Type":"image/jpeg"}});
         sampleB64=window.__SAMPLE_B64__; return res;
       }
-      var r=await origFetch(input,init);
+      var r=await origFetch("samples/sample_01.jpg",init);
       try{ var cl=r.clone(); sampleB64=await blobToB64(await cl.blob()); }catch(e){}
       return r;
     }
