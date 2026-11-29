@@ -45,7 +45,7 @@ def _decode_image(image):
 
 def _store_reference(pal, filename=""):
     rid = uuid.uuid4().hex[:12]
-    pal = dict(pal)
+    pal = cc.normalize_palette(pal)
     pal["id"] = rid
     pal["filename"] = filename
     pal["created"] = int(time.time())
@@ -143,7 +143,7 @@ class Handler(BaseHTTPRequestHandler):
         mode = query.get("mode", "model")
         try:
             if path == "/api/reference":
-                return self._reference(raw)
+                return self._reference(raw, query)
             if path == "/api/read":
                 return self._read_colorcard(raw, query) if mode == "colorcard" else self._read(raw)
             if path == "/api/batch":
@@ -174,9 +174,11 @@ class Handler(BaseHTTPRequestHandler):
                 STATE["errors"] += 1
         return _json(self, res)
 
-    def _reference(self, raw):
+    def _reference(self, raw, query=None):
         ctype = (self.headers.get("Content-Type") or "").lower()
-        order = "reading"
+        order = (query or {}).get("order", "reading")
+        if order not in ("reading", "luma"):
+            order = "reading"
         filename = self.headers.get("X-Filename") or ""
         page = int(self.headers.get("X-Page") or 0)
         if ctype.startswith("application/json"):
@@ -189,6 +191,10 @@ class Handler(BaseHTTPRequestHandler):
                 return _json(self, _store_reference(pal, filename))
             image = _decode_image(payload.get("image", ""))
         elif ctype.startswith("application/pdf") or raw[:4] == b"%PDF":
+            pal = cc.extract_pdf_palette(raw, page=page, order=order)
+            if pal.get("entries"):
+                pal["source_kind"] = "pdf"
+                return _json(self, _store_reference(pal, filename))
             image = cc.render_pdf_page(raw, page=page)
         elif ctype.startswith("image/"):
             image = _decode_image(raw)
@@ -197,10 +203,11 @@ class Handler(BaseHTTPRequestHandler):
             image = _decode_image(payload.get("image", ""))
         if image is None:
             return _json(self, {"ok": False, "error": "cannot_decode_reference"}, 400)
-        pal = cc.extract_palette(image, order=order)
+        pal = cc.extract_reference(image, order=order)
         if not pal.get("entries"):
             return _json(self, {"ok": False, "error": "no_swatches_found",
-                                "hint": "upload a chart with visible colour patches, or set order=luma"}, 422)
+                                "detail": pal.get("error"),
+                                "hint": pal.get("hint") or "上传色块卡、线条卡或分级试纸；PDF 可直接读矢量色条"}, 422)
         pal["source_kind"] = "pdf" if ctype.startswith("application/pdf") else "image"
         return _json(self, _store_reference(pal, filename))
 

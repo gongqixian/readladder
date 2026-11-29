@@ -9,11 +9,13 @@
 [![MCP](https://img.shields.io/badge/MCP-5%20tools-6b4fbb)](docs/MCP.md)
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
-[**▶ 在线演示（免安装）**](https://gongqixian.github.io/readladder/) · [平台截图](docs/images/ui.png) · [技术报告](docs/report/ReadLadder-technical-report-zh.docx)
+[**▶ 在线演示（免安装）**](https://gongqixian.github.io/readladder/) · [**项目说明镜像**](https://gongqixian.github.io/readladder/readme.html) · [平台截图](docs/images/ui.png) · [技术报告](docs/report/ReadLadder-technical-report-zh.docx)
 
 </div>
 
 > **先看这个**：[gongqixian.github.io/readladder](https://gongqixian.github.io/readladder/) — 浏览器里选一张示例照片，点卡盒四角，直接出甲流/乙流读数。不需要终端、不需要装 Python。下面的本地版多出自动字标、ECC、批量与 MCP。
+>
+> **GitHub 页面打不开？** github.com 在部分网络下会连接超时；README 的完整镜像在 [gongqixian.github.io/readladder/readme.html](https://gongqixian.github.io/readladder/readme.html)，内容与图片一致。
 
 ---
 
@@ -28,7 +30,7 @@
 
 > 这不是医疗器械，也不做诊断。它做的是"把一张照片变成可复核的读数"，并明确告诉你哪些读数不该被采信。
 
-> README 里的平台截图来自本地服务 `127.0.0.1:8770` 的真实运行；GIF 由同一批真实样例逐帧渲染，不是屏幕录制。两者都不是托管网页；想零安装体验，用上面的[在线演示](https://gongqixian.github.io/readladder/)。
+> README 里的平台截图来自本地平台的真实运行（不是公网托管页面）；GIF 由同一批真实样例逐帧渲染，不是屏幕录制。想零安装体验，用上面的[在线演示](https://gongqixian.github.io/readladder/)；想读完整文档又打不开 GitHub，用[项目说明镜像](https://gongqixian.github.io/readladder/readme.html)。
 
 ## 30 秒看懂
 

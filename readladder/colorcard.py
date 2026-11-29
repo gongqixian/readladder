@@ -274,6 +274,282 @@ def extract_palette(bgr, order="reading", max_patches=24, min_delta=1.5):
     return dict(n=len(entries), order=order, mode=mode, entries=entries)
 
 
+# ------------------------------------------------------------ pdf vector ----
+def _rgb01_to_lab(rgb):
+    """A 0..1 RGB triple from a PDF fill -> Lab."""
+    r, g, b = [float(v) for v in np.asarray(rgb).reshape(-1)[:3]]
+    if max(r, g, b) > 1.5:
+        r, g, b = r / 255.0, g / 255.0, b / 255.0
+    bgr = np.clip(np.round(np.array([b, g, r], dtype=np.float64) * 255.0), 0, 255).astype(np.uint8)
+    return bgr_to_lab(bgr.reshape(1, 1, 3))[0, 0]
+
+
+def extract_pdf_palette(path_or_bytes, page=0, order="luma", max_levels=24):
+    """Read a vector colour chart straight out of a PDF.
+
+    Many IVD colour-card datasheets are vector PDFs: the graded bars are filled
+    rectangles, not a raster photo. Reading the fills avoids rendering,
+    compression and the colour drift of a screenshot. The repeated geometry of
+    the bars (same width/height on every copy of the card) is used to separate
+    them from logos, frames and the header rule.
+    """
+    try:
+        import fitz
+    except Exception as exc:
+        return dict(n=0, order=order, mode="vector", entries=[],
+                    error="pdf_backend_missing", hint=str(exc))
+    if isinstance(path_or_bytes, (bytes, bytearray)):
+        doc = fitz.open(stream=bytes(path_or_bytes), filetype="pdf")
+    else:
+        doc = fitz.open(path_or_bytes)
+    pg = doc.load_page(int(page))
+    groups = {}
+    for d in pg.get_drawings():
+        fill = d.get("fill")
+        rect = d.get("rect")
+        if fill is None or rect is None:
+            continue
+        w, h = float(rect.width), float(rect.height)
+        if w <= 0 or h <= 0:
+            continue
+        ar = max(w, h) / max(1e-6, min(w, h))
+        # a bar is thin but not a hairline; a header rule is far longer
+        if ar < 4.0 or ar > 40.0:
+            continue
+        if max(w, h) > 0.45 * max(pg.rect.width, pg.rect.height):
+            continue
+        key = (round(w, 1), round(h, 1))
+        groups.setdefault(key, []).append((rect, fill))
+    if not groups:
+        return dict(n=0, order=order, mode="vector", entries=[],
+                    error="no_vector_bars")
+    # the bar geometry repeats once per level per card; the header rule does not
+    bars = max(groups.values(), key=len)
+    if len(bars) < 4:
+        return dict(n=0, order=order, mode="vector", entries=[],
+                    error="too_few_vector_bars")
+    uniq = []
+    seen = set()
+    for rect, fill in bars:
+        key = tuple(round(float(v), 6) for v in np.asarray(fill).reshape(-1)[:3])
+        if key in seen:
+            continue
+        seen.add(key)
+        uniq.append((rect, fill, _rgb01_to_lab(fill)))
+    if len(uniq) < 2:
+        return dict(n=0, order=order, mode="vector", entries=[],
+                    error="too_few_distinct_fills")
+    if len(uniq) > max_levels:
+        uniq.sort(key=lambda u: -u[0].width * u[0].height)
+        uniq = uniq[:max_levels]
+    if order == "reading":
+        uniq.sort(key=lambda u: (round(u[0].y0, 1), round(u[0].x0, 1)))
+    else:
+        # level 1 is the lightest, which is the convention for graded charts
+        uniq.sort(key=lambda u: -u[2][0])
+    entries = []
+    for rect, fill, lab in uniq:
+        entries.append(dict(level=len(entries) + 1, hex=lab_to_hex(lab),
+                            lab=[round(float(v), 2) for v in lab],
+                            L=round(float(lab[0]), 2), a=round(float(lab[1]), 2),
+                            b=round(float(lab[2]), 2),
+                            rect=[round(float(v), 2) for v in
+                                  (rect.x0, rect.y0, rect.x1, rect.y1)]))
+    return dict(n=len(entries), order=order, mode="vector",
+                source_kind="pdf", entries=entries)
+
+
+# ------------------------------------------------------------ line charts ----
+def _find_header_crop(bgr):
+    """Crop one card from a repeated sheet by its orange/red header rule.
+
+    BiotesT-style latex colour cards print one long warm rule across each card.
+    Finding two such rules in the same column gives exactly the vertical band
+    that contains the ten graded lines. Returns None when the sheet has no such
+    rule, in which case the caller uses the whole image.
+    """
+    img = white_balance(bgr)
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    H, W = img.shape[:2]
+    m = ((hsv[..., 0] <= 25) & (hsv[..., 1] >= 55) & (hsv[..., 2] >= 110)).astype(np.uint8) * 255
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((1, 40), np.uint8))
+    n, lbl, stats, _ = cv2.connectedComponentsWithStats(m, 8)
+    cands = []
+    for i in range(1, n):
+        x, y, w, h, area = [int(v) for v in stats[i]]
+        if w >= 0.15 * W and h <= max(14, int(0.02 * H)):
+            cands.append((x, y, w, h))
+    if not cands:
+        return None
+    # group by the left edge (cards in one column share it), then take the
+    # first pair of rules in that column
+    groups = {}
+    for x, y, w, h in cands:
+        groups.setdefault(round(x / 40.0), []).append((x, y, w, h))
+    best = max(groups.values(), key=len)
+    best.sort(key=lambda c: c[1])
+    x, y, w, h = best[0]
+    y0 = y + h + 4
+    y1 = None
+    for x2, y2, w2, h2 in best[1:]:
+        if abs(x2 - x) <= 40 and y2 > y + h + 20:
+            y1 = y2 - 8
+            break
+    if y1 is None:
+        y1 = min(H, y + int(0.62 * w))
+    x0 = max(0, x)
+    x1 = min(W, x + w)
+    y0 = max(0, y0)
+    y1 = min(H, y1)
+    if x1 - x0 < 80 or y1 - y0 < 50:
+        return None
+    return img[y0:y1, x0:x1].copy(), [x0, y0, x1, y1]
+
+
+def _line_components(mask, orient, H, W):
+    n, lbl, stats, _ = cv2.connectedComponentsWithStats(mask, 8)
+    out = []
+    for i in range(1, n):
+        x, y, w, h, area = [int(v) for v in stats[i]]
+        if orient == "v":
+            if h < 0.16 * H or w > max(6, int(0.015 * W)) or h / max(1, w) < 4:
+                continue
+            out.append(dict(pos=x + w / 2.0, span=(y, y + h), area=area))
+        else:
+            if w < 0.16 * W or h > max(6, int(0.015 * H)) or w / max(1, h) < 4:
+                continue
+            out.append(dict(pos=y + h / 2.0, span=(x, x + w), area=area))
+    if not out:
+        return []
+    # printed lines share one start edge; labels and logos sit on other rows.
+    # keep the largest same-edge cluster before estimating spacing.
+    tol = max(4.0, 0.04 * (H if orient == "v" else W))
+    buckets = {}
+    for c in out:
+        buckets.setdefault(round(c["span"][0] / tol), []).append(c)
+    out = max(buckets.values(), key=len)
+    out.sort(key=lambda c: c["pos"])
+    merged = []
+    for c in out:
+        if merged and c["pos"] - merged[-1]["pos"] <= 3:
+            if c["area"] > merged[-1]["area"]:
+                merged[-1] = c
+        else:
+            merged.append(c)
+    return merged
+
+
+def extract_line_levels(bgr, order="reading", max_levels=24):
+    """Read a graded line card (one printed line per level) from a photo/scan.
+
+    The card is first cropped to one panel when a warm header rule is present.
+    Inside the panel, vertical (or horizontal) line components are found with a
+    low chroma threshold; the fundamental spacing is estimated from the strong
+    lines and the faint first levels are filled in by extrapolation. This is how
+    a reference where L1-L5 are almost paper-white can still yield ten levels.
+    """
+    crop, box = _find_header_crop(bgr)
+    img = white_balance(crop)
+    lab = bgr_to_lab(img)
+    C = np.hypot(lab[..., 1], lab[..., 2])
+    H, W = C.shape[:2]
+    if H < 40 or W < 40:
+        return dict(n=0, order=order, mode="lines", entries=[], error="crop_too_small")
+    m = (C > 0.8).astype(np.uint8) * 255
+    mv = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((25, 1), np.uint8))
+    mh = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((1, 25), np.uint8))
+    v = _line_components(mv, "v", H, W)
+    h = _line_components(mh, "h", H, W)
+    if len(v) >= 3 and len(h) >= 3:
+        # lines are fewer than the strokes of the printed labels; choose the
+        # sparse direction rather than the busiest one
+        orient = "v" if len(v) <= len(h) else "h"
+    elif len(v) >= 3:
+        orient = "v"
+    else:
+        orient = "h"
+    comps = v if orient == "v" else h
+    if len(comps) < 3:
+        return dict(n=0, order=order, mode="lines", entries=[],
+                    crop_box=box, orientation=orient, error="too_few_lines")
+    positions = np.array([c["pos"] for c in comps], dtype=np.float64)
+    diffs = np.diff(positions)
+    diffs = diffs[diffs > max(4.0, 0.01 * (H if orient == "h" else W))]
+    if len(diffs) == 0:
+        return dict(n=0, order=order, mode="lines", entries=[],
+                    crop_box=box, orientation=orient, error="no_line_spacing")
+    base = float(np.percentile(diffs, 25))
+    close = diffs[diffs <= base * 1.6]
+    step = float(np.median(close)) if len(close) else float(np.median(diffs))
+    if step < 4:
+        return dict(n=0, order=order, mode="lines", entries=[],
+                    crop_box=box, orientation=orient, error="bad_line_spacing")
+    size = W if orient == "v" else H
+    lo, hi = 0.04 * size, 0.96 * size
+    start, end = float(positions.min()), float(positions.max())
+    while start - step >= lo:
+        start -= step
+    while end + step <= hi:
+        end += step
+    grid = np.arange(start, end + step * 0.45, step)
+    if len(grid) > max_levels:
+        grid = grid[:max_levels]
+    if len(grid) < 5:
+        return dict(n=0, order=order, mode="lines", entries=[],
+                    crop_box=box, orientation=orient, error="too_few_levels")
+    # sample along the union of the detected line spans, with a narrow strip
+    span0 = int(min(c["span"][0] for c in comps))
+    span1 = int(max(c["span"][1] for c in comps))
+    entries = []
+    for p in grid:
+        p = int(round(float(p)))
+        if orient == "v":
+            x0, x1 = max(0, p - 2), min(W, p + 3)
+            y0, y1 = max(0, span0), min(H, span1)
+            pix = lab[y0:y1, x0:x1].reshape(-1, 3)
+        else:
+            y0, y1 = max(0, p - 2), min(H, p + 3)
+            x0, x1 = max(0, span0), min(W, span1)
+            pix = lab[y0:y1, x0:x1].reshape(-1, 3)
+        if len(pix) == 0:
+            continue
+        c = np.hypot(pix[:, 1], pix[:, 2])
+        if float(c.max()) > 0.35:
+            pix = pix[c >= np.percentile(c, 70)]
+        med = np.median(pix, axis=0)
+        entries.append(dict(pos=p, lab=med))
+    if len(entries) < 5:
+        return dict(n=0, order=order, mode="lines", entries=[],
+                    crop_box=box, orientation=orient, error="sample_failed")
+    if order == "reading":
+        entries.sort(key=lambda e: e["pos"])
+    else:
+        entries.sort(key=lambda e: -e["lab"][0])
+    out = []
+    for e in entries:
+        lv = e["lab"]
+        out.append(dict(level=len(out) + 1, hex=lab_to_hex(lv),
+                        lab=[round(float(v), 2) for v in lv],
+                        L=round(float(lv[0]), 2), a=round(float(lv[1]), 2),
+                        b=round(float(lv[2]), 2), pos=int(e["pos"])))
+    return dict(n=len(out), order=order, mode="lines", source_kind="image",
+                crop_box=box, orientation=orient, step=round(step, 2), entries=out)
+
+
+def extract_reference(bgr, order="reading"):
+    """Image reference -> best of patch detector and line-card reader."""
+    pal = extract_palette(bgr, order=order)
+    try:
+        line = extract_line_levels(bgr, order=order)
+    except Exception:
+        line = None
+    if line and line.get("entries") and (
+            not pal.get("entries") or len(line["entries"]) > len(pal["entries"]) + 1):
+        return line
+    pal["source_kind"] = "image"
+    return pal
+
+
 # --------------------------------------------------------------- reference ----
 def render_pdf_page(path_or_bytes, page=0, zoom=2.0):
     try:
@@ -300,20 +576,64 @@ def load_reference(path, order="reading", page=0):
             data = json.load(fh)
         if "entries" not in data:
             raise ValueError("json has no 'entries'")
-        data.setdefault("n", len(data["entries"]))
         data.setdefault("source", os.path.basename(path))
-        return data
+        return normalize_palette(data)
     if ext == ".pdf":
         with open(path, "rb") as fh:
-            bgr = render_pdf_page(fh.read(), page=page)
+            raw = fh.read()
+        pal = extract_pdf_palette(raw, page=page, order=order)
+        if not pal.get("entries"):
+            bgr = render_pdf_page(raw, page=page)
+            pal = extract_palette(bgr, order=order)
+            pal["source_kind"] = "pdf"
     else:
         bgr = _card.imread_u(path)
         if bgr is None:
             raise ValueError("cannot decode reference image: %s" % path)
-    pal = extract_palette(bgr, order=order)
+        pal = extract_reference(bgr, order=order)
     pal["source"] = os.path.basename(path)
     pal["page"] = int(page) if ext == ".pdf" else None
     return pal
+
+
+def _hex_to_lab(h):
+    s = str(h or "").strip().lstrip("#")
+    if len(s) == 3:
+        s = "".join(c * 2 for c in s)
+    if len(s) < 6:
+        return None
+    try:
+        r, g, b = int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16)
+    except ValueError:
+        return None
+    bgr = np.array([b, g, r], dtype=np.uint8)
+    return bgr_to_lab(bgr.reshape(1, 1, 3))[0, 0]
+
+
+def normalize_palette(pal):
+    """Ensure every entry has level, hex and Lab, for JSON references too."""
+    if not pal or not pal.get("entries"):
+        return pal
+    out = dict(pal)
+    entries = []
+    for i, e in enumerate(pal["entries"]):
+        e = dict(e)
+        e.setdefault("level", i + 1)
+        lab = e.get("lab")
+        if not lab or len(lab) < 3:
+            lab = _hex_to_lab(e.get("hex"))
+            if lab is None:
+                continue
+            e["lab"] = [round(float(v), 2) for v in lab]
+        if not e.get("hex"):
+            e["hex"] = lab_to_hex(e["lab"])
+        e.setdefault("L", round(float(e["lab"][0]), 2))
+        e.setdefault("a", round(float(e["lab"][1]), 2))
+        e.setdefault("b", round(float(e["lab"][2]), 2))
+        entries.append(e)
+    out["entries"] = entries
+    out["n"] = len(entries)
+    return out
 
 
 def palette_to_json(pal, path):
@@ -360,7 +680,10 @@ def read_card(bgr, palette, use_detector=True):
     """One sample photo + palette -> integer level, distances, abstain."""
     if not palette or not palette.get("entries"):
         return dict(ok=False, reason="empty_palette")
+    palette = normalize_palette(palette)
     entries = palette["entries"]
+    if len(entries) < 2:
+        return dict(ok=False, reason="too_few_palette_entries")
     roi_note = "full_frame"
     work = np.asarray(bgr)
     quad = None
