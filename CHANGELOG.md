@@ -4,6 +4,46 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] — 2026-11-29
+
+### Added
+
+- **Auditable attribution in every model result.** `Readout.read()` now returns
+  `attribution` for both channels: the L0 and L4 scores, whether the sign
+  flipped, the first rung at which it flipped, all flipping rungs and the
+  margin gain. The UI prints `L0 阴性 → L2 翻阳`; the CLI appends the same to
+  its one-line summary; the batch CSV has `A_effect` / `A_first_flip` columns.
+- **Retake advice** (`quality.advice`): a stable code and a Chinese instruction
+  derived from `blurry` / `glare` / `weak_mark` / `low_alignment` / `no_card`,
+  instead of a bare list of flags.
+- **Model provenance** (`provenance`): model file, SHA-256 of the weights,
+  package version, decision thresholds and the five rung definitions. This lets
+  a report state exactly which weights produced a number.
+- **Threshold recalibration** (`readladder calibration`): choose a score
+  threshold at a target specificity from a labelled CSV, optionally per centre,
+  and write JSON. The clinical report's cross-centre conclusion is that ranking
+  transfers but the threshold does not; this command is the operational form of
+  that conclusion.
+- **Public benchmark** (`python -m benchmarks.run_public`): deterministic
+  synthetic 10-patch chart, 10-line card, vector PDF chart, the four
+  de-identified samples, and a model-hash check. It writes JSON and Markdown and
+  exits non-zero on any regression.
+- `MODEL_CARD.md`, `DATA.md`, `SECURITY.md`, `CONTRIBUTING.md`, issue templates
+  and a sixth contract test (`tests/test_benchmark.py`).
+
+### Changed
+
+- Version bumped to 0.2.0. Model weights and the L0–L4 definitions are
+  unchanged from 0.1.1; all new fields are additive.
+- `docs/BENCHMARKS.md` now separates the public, redistributable checks from the
+  clinical n=60 table, which needs the original photographs and is therefore
+  documented rather than shipped.
+
+### Fixed
+
+- `tools.write`-style truncation is not a runtime issue, but the release now
+  ships the benchmark so a future edit cannot silently break the four sample
+  calls without CI noticing.
 ## [0.1.1] — 2026-11-28
 
 ### Added

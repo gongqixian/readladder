@@ -4,6 +4,7 @@ import os, sys, csv, json, glob, argparse
 
 from .core import Readout, read_batch, __version__
 from . import colorcard as cc
+from . import calibration as cal
 
 
 def _print_human(res, source=""):
@@ -12,9 +13,19 @@ def _print_human(res, source=""):
         return
     a, b = res["verdict"]["A"], res["verdict"]["B"]
     q = res["quality"]
-    print("%-26s A %d 级 | B %d 级 | %s | %d ms | %s" % (
+    attr = res.get("attribution") or {}
+    def _e(g):
+        x = attr.get(g) or {}
+        if x.get("effect") == "recovered":
+            return "A L0阴->%s翻阳" % x.get("first_flip") if g == "A" else "B L0阴->%s翻阳" % x.get("first_flip")
+        if x.get("effect") == "lost":
+            return "A L0阳->%s翻阴" % x.get("first_flip") if g == "A" else "B L0阳->%s翻阴" % x.get("first_flip")
+        return ""
+    extra = " | ".join(v for v in (_e("A"), _e("B")) if v)
+    print("%-26s A %d 级 | B %d 级 | %s | %d ms | %s%s" % (
         os.path.basename(source), a["grade"], b["grade"], res["summary"], res["ms"],
-        ",".join(q["flags"]) if q["flags"] else "quality ok"))
+        ",".join(q["flags"]) if q["flags"] else "quality ok",
+        (" | " + extra) if extra else ""))
 
 
 def cmd_read(a):
@@ -28,6 +39,9 @@ def cmd_read(a):
             return 2 if res.get("reason") == "card_not_found" else 1
         if res["verdict"]["A"]["abstain"] or res["verdict"]["B"]["abstain"]:
             print("  ! |score| < 0.35 on at least one channel -> route to a human reader")
+        adv = (res.get("quality") or {}).get("advice") or {}
+        if adv.get("zh") and adv.get("code") != "ok":
+            print("  ! " + adv["zh"])
     return 0 if res.get("ok") else 1
 
 
@@ -47,17 +61,24 @@ def cmd_batch(a):
     with open(out, "w", newline="", encoding="utf-8-sig") as fh:
         w = csv.writer(fh)
         w.writerow(["file", "ok", "summary", "A_grade", "A_positive", "A_score", "A_probability",
-                    "B_grade", "B_positive", "B_score", "B_probability", "flags", "ms"])
+                    "A_effect", "A_first_flip", "B_grade", "B_positive", "B_score", "B_probability",
+                    "B_effect", "B_first_flip", "advice", "flags", "ms"])
         for r in rows:
             if r.get("ok"):
                 a_, b_ = r["verdict"]["A"], r["verdict"]["B"]
+                at = r.get("attribution") or {}
+                aa, bb = at.get("A") or {}, at.get("B") or {}
+                adv = (r.get("quality") or {}).get("advice") or {}
                 w.writerow([os.path.basename(r["source"]), 1, r["summary"],
                             a_["grade"], int(a_["positive"]), a_["score"], a_["probability"],
+                            aa.get("effect", ""), aa.get("first_flip") or "",
                             b_["grade"], int(b_["positive"]), b_["score"], b_["probability"],
+                            bb.get("effect", ""), bb.get("first_flip") or "",
+                            adv.get("zh") or adv.get("code") or "",
                             "|".join(r["quality"]["flags"]), r["ms"]])
             else:
                 w.writerow([os.path.basename(r.get("source", "")), 0, r.get("reason", ""),
-                            "", "", "", "", "", "", "", "", "", ""])
+                            "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""])
     ok = sum(1 for r in rows if r.get("ok"))
     print("read %d/%d -> %s" % (ok, len(rows), out))
     return 0 if ok else 1
@@ -126,6 +147,28 @@ def cmd_mcp(a):
     main()
 
 
+def cmd_calibrate(a):
+    rows = cal.read_labels(a.labels)
+    report = cal.calibrate_rows(rows, score_key=a.score_column, label_key=a.label_column,
+                                group_key=a.group_column, target_specificity=a.target_specificity)
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as fh:
+            fh.write(cal.dumps(report))
+    if a.json:
+        print(cal.dumps(report))
+    else:
+        o = report["overall"]
+        print("threshold %.6g  sens %.3f  spec %.3f  n=%d  (target spec %.2f)" % (
+            o["threshold"], o["sensitivity"], o["specificity"], o["n"], o["target_specificity"]))
+        for g, r in report["groups"].items():
+            if "error" in r:
+                print("  %-16s %s" % (g, r["error"]))
+            else:
+                print("  %-16s threshold %.6g  sens %.3f  spec %.3f  n=%d" % (
+                    g, r["threshold"], r["sensitivity"], r["specificity"], r["n"]))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="readladder",
                                  description="Colorimetric card reader: Flu A+B model, or any card against your own reference")
@@ -159,6 +202,16 @@ def main(argv=None):
     p.add_argument("--quiet", action="store_true")
     p.add_argument("inputs", nargs="+")
     p.set_defaults(fn=cmd_colorcard)
+
+    p = sub.add_parser("calibrate", help="re-fit the operating threshold on a labelled score CSV")
+    p.add_argument("--labels", required=True, help="CSV with score and label columns")
+    p.add_argument("--score-column", default="score")
+    p.add_argument("--label-column", default="label")
+    p.add_argument("--group-column", default=None, help="optional centre / device column")
+    p.add_argument("--target-specificity", type=float, default=0.95)
+    p.add_argument("--out", default=None, help="write the JSON report")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_calibrate)
 
     p = sub.add_parser("serve", help="run the local web platform")
     p.add_argument("--host", default="127.0.0.1")

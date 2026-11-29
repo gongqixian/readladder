@@ -5,13 +5,13 @@
 **Colorimetric card reader — any colour card, test strip or PDF reference → integer level, ΔE00 and an abstention flag.**
 
 [![Release](https://img.shields.io/github/v/release/gongqixian/readladder?color=2f6f4e)](https://github.com/gongqixian/readladder/releases/latest)
-[![Online](https://img.shields.io/badge/online-live-2f6f4e)](https://gongqixian.github.io/readladder/?v=3)
+[![Online](https://img.shields.io/badge/online-live-2f6f4e)](https://gongqixian.github.io/readladder/?v=4)
 [![Python](https://img.shields.io/badge/python-3.9%2B-3776ab)](pyproject.toml)
 [![MCP](https://img.shields.io/badge/MCP-5%20tools-6b4fbb)](docs/MCP.md)
 [![Agent Skill](https://img.shields.io/badge/agent-skill-6b4fbb)](SKILL.md)
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
-[**▶ Online demo**](https://gongqixian.github.io/readladder/?v=3) · [**⬇ Windows bundle**](https://github.com/gongqixian/readladder/releases/latest) · [**🧩 MCP**](docs/MCP.md) · [**🧠 Agent Skill**](SKILL.md) · [**📄 Technical report**](docs/report/ReadLadder-technical-report-zh.docx)
+[**▶ Online demo**](https://gongqixian.github.io/readladder/?v=4) · [**⬇ Windows bundle**](https://github.com/gongqixian/readladder/releases/latest) · [**🧩 MCP**](docs/MCP.md) · [**🧠 Agent Skill**](SKILL.md) · [**📄 Technical report**](docs/report/ReadLadder-technical-report-zh.docx)
 
 </div>
 
@@ -24,20 +24,29 @@ ReadLadder reads phone photos of colorimetric cards and lateral-flow strips. It 
 
 Everything runs locally on CPU with numpy + OpenCV; no pretrained weights, no GPU, no upload.
 
+## 0.2.0 additions
+
+- **Attribution on every result.** Each channel reports its L0/L4 scores, whether the sign flipped, the first rung that flipped, all flipping rungs and the margin gain. The UI prints `L0 negative → L2 positive`; the CLI and batch CSV carry the same fields.
+- **Retake advice.** `quality.advice` turns flags into one actionable instruction (`retake_closer`, `retake_sharper`, `retake_glare`, `retake_alignment`, `retake_card_not_found`).
+- **Provenance.** Every result carries the model filename, SHA-256, package version and thresholds, so a reported number can be traced to a specific weight file.
+- **Threshold recalibration.** `readladder calibrate --labels labels.csv --target-specificity 0.95` implements the report's conclusion: ranking transfers, the threshold does not.
+- **Public benchmark.** `python -m benchmarks.run_public` checks a synthetic 10-patch chart, a 10-line card, a vector PDF, four de-identified samples and the model hash; 5/5 is required.
+
 ## All entry points
 
 | Entry | Open / command | What it is |
 |---|---|---|
-| **Online demo** | <https://gongqixian.github.io/readladder/?v=3> | Same `readladder/ui.html` as the local platform; sample result is inlined, so it opens without a second request |
+| **Online demo** | <https://gongqixian.github.io/readladder/?v=4> | Same `readladder/ui.html` as the local platform; sample result is inlined, so it opens without a second request |
 | **Single-file offline** | <https://gongqixian.github.io/readladder/offline.html> | One HTML file; save and double-click; works without network |
 | **README mirror** | <https://gongqixian.github.io/readladder/readme.html> | Full project page when github.com is unreachable |
-| **Windows bundle** | [Release `readladder-0.1.1-win.zip`](https://github.com/gongqixian/readladder/releases/latest) | Unzip and double-click `ReadLadder.exe`; bundled Python + numpy/OpenCV/PyMuPDF; no terminal |
+| **Windows bundle** | [Release `readladder-0.2.0-win.zip`](https://github.com/gongqixian/readladder/releases/latest) | Unzip and double-click `ReadLadder.exe`; bundled Python + numpy/OpenCV/PyMuPDF; no terminal |
 | **pip / source** | `python -m pip install "readladder[pdf] @ git+https://github.com/gongqixian/readladder.git"` | CLI, HTTP, MCP; `python -m readladder serve --open` |
 | **MCP server** | `python -m readladder.mcp_server` | 5 tools: read, read_base64, batch, colorcard, health |
 | **Agent Skill** | [SKILL.md](SKILL.md) · [install_skill.ps1](scripts/install_skill.ps1) | Teaches an agent when to call, how to interpret, when to abstain |
 | **WorkBuddy / CodeBuddy plugin** | [integrations/workbuddy](integrations/workbuddy) | plugin.json + mcp-config.json + skills |
 | **DSH** | [dsh-mcp.patch.yml](integrations/dsh-mcp.patch.yml) | Settings → MCP servers, or merge into `cordis.patch.yml` |
 | **Docs** | [INSTALL](docs/INSTALL.md) · [USAGE](docs/USAGE.md) · [MCP](docs/MCP.md) · [BENCHMARKS](docs/BENCHMARKS.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) · [FAQ](docs/FAQ.md) | Everything, including the full entry index in [docs/ENTRYPOINTS.md](docs/ENTRYPOINTS.md) |
+| **Model card / data / security** | [MODEL_CARD](MODEL_CARD.md) · [DATA](DATA.md) · [SECURITY](SECURITY.md) · [CONTRIBUTING](CONTRIBUTING.md) | Weights, training data, reproducible vs non-reproducible parts, deployment boundaries |
 
 ## Quick start
 
@@ -80,7 +89,7 @@ Tools: `readladder_read_image`, `readladder_read_image_base64`, `readladder_read
 
 1. The reference-driven path does matching, not assay chemistry: lighting/white balance differences between reference and sample shift the colour distance.
 2. The Flu A+B model is trained for that cassette only; other cards need the generic mode or a retrained readout.
-3. Thresholds do not transfer across centres; recalibrate with 20–30 labelled cases (including ≥5 weak positives).
+3. Thresholds do not transfer across centres; recalibrate with 20–30 labelled cases (including ≥5 weak positives). The n=60 main set is single-centre; the model card states this explicitly.
 4. The visual-language-model comparison arm is incomplete (model subscription expired); it is reported as a gap, not as a result.
 5. Research and workflow validation only — not a medical device.
 
@@ -91,7 +100,7 @@ Tools: `readladder_read_image`, `readladder_read_image_base64`, `readladder_read
   author  = {Gong, Qixian},
   title   = {ReadLadder: colorimetric card reading under input-condition control},
   year    = {2026},
-  version = {0.1.1},
+  version = {0.2.0},
   url     = {https://github.com/gongqixian/readladder}
 }
 ```

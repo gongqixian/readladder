@@ -70,7 +70,9 @@ Flu A+B 专用模型（validated, n=60 留一）
 | `readladder/ui.html` | 单文件前端（双标签页、拖拽、五档缩略图、CSV） |
 | `readladder/cli.py` | `read / batch / reference / colorcard / serve / mcp` |
 | `readladder/mcp_server.py` | stdio JSON-RPC 2.0，五工具 |
-| `pipeline/`（仓库外） | 实验、评测、作图、数字审计 |
+| `readladder/calibration.py` | 按目标特异度选阈值、按中心分组重标定 |
+| `benchmarks/run_public.py` | 合成色卡 + 四例样例 + 权重哈希的公共回归基准 |
+| `pipeline/`（仓库外） | 临床实验、作图、数字审计；依赖未分发的原始影像 |
 
 ## 7. 关键取舍
 
@@ -88,10 +90,20 @@ Flu A+B 专用模型（validated, n=60 留一）
 
 ## 8. 扩展点
 
-1. **换卡种**：用通用模式 + 该卡的色阶参照即可，无需训练；若要专用模型，按 `pipeline/build_rungs.py` 生成五档特征，替换 `models/readout_L4.npz` 与 `grade_map.json`（保持键名 A/B 或扩展为多通道）。
+1. **换卡种**：用通用模式 + 该卡的色阶参照即可，无需训练；若要专用模型，按项目工作区内的 `pipeline/build_rungs.py` 生成五档特征（不随仓库分发），替换 `models/readout_L4.npz` 与 `grade_map.json`（保持键名 A/B 或扩展为多通道），并更新 `MODEL_CARD.md`。
 2. **换读出层**：`Readout.score()` 是唯一耦合点；把逻辑回归换成小型 MLP/GBDT 时，保持 `feats()` 输出与 `mu/sd` 约定即可。
 3. **多通道**：甲乙流是两通道；多联检卡可把 `verdict` 扩展为字典，特征仍按窗口切片。
 4. **服务化**：`server.py` 的 `REFERENCES` 是进程内字典，生产部署应换成带 TTL 的 Redis/SQLite；`MAX_BODY` 与 200 张批量上限按内存调整。
+
+## 8.1 可审计字段
+
+`Readout.read()` 在原有 `verdict / quality / scores_by_rung / crops` 之外返回三块：
+
+- `attribution`：每通道的 `l0_score / l4_score / effect / first_flip / flip_rungs / margin_gain`。`effect` 只取四种值：`recovered`（L0 阴 → L4 阳）、`lost`（反向）、`unstable`（中间档翻转但首尾同号）、`stable`（首尾同号且不翻转）。
+- `quality.advice`：把 flags 压成一条可执行动作（`retake_closer / retake_sharper / retake_glare / retake_alignment / retake_card_not_found`），带中英文文案。
+- `provenance`：权重文件名、SHA-256、包版本、弃权/质量阈值与五档定义。
+
+这三块是「读数为什么是这样」的机器可读证据，不是调试日志；UI、CLI、CSV 都从同一份 JSON 取数，避免三处各写一套解释。
 
 ## 9. 性能与隐私
 

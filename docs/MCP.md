@@ -64,7 +64,9 @@ python -m readladder mcp
  "isError":false}
 ```
 
-`text` 里是 JSON 字符串，字段与 HTTP API 一致（见 [USAGE](USAGE.md)）。`isError=true` 时 `text` 含 `reason` 与 `message`。
+`text` 里是 JSON 字符串，字段与 HTTP API 一致（见 [USAGE](USAGE.md)）。除 `verdict / quality / scores_by_rung` 外，0.2.0 还返回 `attribution`（L0/L4 分数、首次翻转档位、margin 增益）与 `provenance`（权重 SHA-256、版本、阈值）；agent 可以用 `attribution.first_flip` 直接解释“为什么这张卡翻阳”。`isError=true` 时 `text` 含 `reason` 与 `message`。
+
+> 文件访问边界：MCP server 以宿主权限读取本地路径。只接入可信宿主，不要把 server 暴露到网络；处理敏感影像时用受限账户或容器只读挂载。详见 [SECURITY](../SECURITY.md)。
 
 ## 4. 宿主注册
 

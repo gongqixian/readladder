@@ -49,10 +49,11 @@ readladder_read_image {"image_path": "D:\\photos\\S008.jpg"}
 ```
 
 1. 先看 `ok`。`false` + `card_not_found` = 没找到字标，要求重拍（卡占画面 ≥1/4、正对、对焦）。
-2. 再看 `quality.flags`。有 `wordmark_weak` / `alignment_weak` / `blurry` / `glare` 时结论不可信，建议重拍或转人工。
+2. 再看 `quality.flags`。有 `wordmark_weak` / `alignment_weak` / `blurry` / `glare` 时结论不可信，建议重拍或转人工；`quality.advice.zh` 已经是一条可直接转述的动作建议（如“靠近一点重拍”），优先用它，不要自己编。
 3. 主输出 `verdict.A.grade` / `verdict.B.grade`：最接近的整数 1–10 级。1 级 = 阴性，≥3 级 = 阳性；随附 `grade_range`（±1）与 `grade_accuracy`（留一 ±1 命中 0.83 / 0.78）。报等级时同时说 ±1。
 4. `abstain=true`（|内部读数| < 0.35）时给「需人工复核」。内部 `score` 只用于解释与排序，不对用户报小数。
-5. 要解释时用 `scores_by_rung`：L0→L4 单调上升说明是输入条件拖累；L4 仍为负而 L2 为正说明光度归一反而有害（查高光/阴影）。
+5. 要解释时用 `attribution`：`effect=recovered` 且 `first_flip=L2` 就是“原图判阴、字标归一后翻阳”；`effect=stable` 是首尾同号；`unstable` 是中间档翻转但首尾同号。`scores_by_rung` 给出每一档的具体分数，`provenance.model_sha256` 用于说明这次读数由哪份权重产生。
+6. 需要按中心重标阈值时，用 `python -m readladder calibrate --labels labels.csv --target-specificity 0.95`，不要把 0 阈值直接搬到新中心。
 
 ## 表达规范
 
@@ -73,5 +74,5 @@ readladder_read_image {"image_path": "D:\\photos\\S008.jpg"}
 ## 自检
 
 ```powershell
-python tests/test_core.py && python tests/test_mcp.py && python tests/test_http.py && python tests/test_colorcard.py
+python tests/test_core.py && python tests/test_mcp.py && python tests/test_http.py && python tests/test_colorcard.py && python tests/test_calibration.py && python tests/test_benchmark.py
 ```

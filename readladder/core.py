@@ -6,13 +6,13 @@ regression). Input conditioning follows the L0-L4 ladder documented in the repor
 score returned is the L4 score, and every intermediate rung is kept so a caller can see
 where the signal came from.
 """
-import os, io, time, json, base64
+import os, io, time, json, base64, hashlib
 import numpy as np
 import cv2
 
 from . import card, text_anchor, wm_frame, ladder
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 PKG = os.path.dirname(os.path.abspath(__file__))
 MODEL = os.path.join(PKG, "models", "readout_L4.npz")
@@ -24,6 +24,84 @@ RUNGS = ("L0", "L1", "L2", "L3", "L4")
 ABSTAIN_MARGIN = 0.35          # |score| below this -> ask a human
 MARK_MIN = 0.55                # wordmark match score below this -> geometry unreliable
 ECC_MIN = 0.20                 # ECC correlation below this -> registration did not converge
+
+# A single primary retake instruction is more useful than a list of flags: the
+# product should tell the operator what to change, not only that something is off.
+ADVICE = {
+    "card_not_found": {
+        "code": "retake_card_not_found",
+        "zh": "没有找到卡片字标：靠近卡片、让整张卡在画面内、对焦后重拍",
+        "en": "Card wordmark not found: move closer, keep the whole cassette in frame, and refocus.",
+    },
+    "wordmark_weak": {
+        "code": "retake_closer",
+        "zh": "卡片太小或字标太弱：靠近一点重拍，让卡片占画面更大",
+        "en": "Cassette is too small or the wordmark is weak: move closer so the card fills more of the frame.",
+    },
+    "blurry": {
+        "code": "retake_sharper",
+        "zh": "画面偏软：端稳手机、点按对焦后重拍",
+        "en": "Frame is soft: steady the phone, tap to focus, and shoot again.",
+    },
+    "glare": {
+        "code": "retake_glare",
+        "zh": "观测窗有反光：稍微改变角度或避开直射光后重拍",
+        "en": "Specular glare in the window: change the angle or move out of direct light and reshoot.",
+    },
+    "alignment_weak": {
+        "code": "retake_alignment",
+        "zh": "卡面与规范帧对不齐：把卡片放平、正对镜头重拍",
+        "en": "Card did not align to the canonical frame: lay it flat and shoot straight on.",
+    },
+    "ok": {
+        "code": "ok",
+        "zh": "输入质量可接受，读数可直接使用",
+        "en": "Input quality is acceptable; the reading can be used.",
+    },
+}
+ADVICE_ORDER = ("wordmark_weak", "blurry", "glare", "alignment_weak")
+
+
+def _advice(flags):
+    for key in ADVICE_ORDER:
+        if key in flags:
+            return dict(ADVICE[key])
+    return dict(ADVICE["ok"])
+
+
+def _attribution(scores):
+    """Describe what input conditioning did to each channel.
+
+    The score is a positivity logit. A sign change along L0->L4 is the visible
+    evidence that the same frozen model changed its call because the input was
+    repaired. ``effect`` is recovered / lost / unstable / stable.
+    """
+    out = {}
+    for g in ("A", "B"):
+        seq = [float(scores[r][g]) for r in RUNGS]
+        flips = []
+        for i in range(1, len(seq)):
+            if (seq[i] > 0) != (seq[i - 1] > 0):
+                flips.append(RUNGS[i])
+        if seq[0] <= 0 < seq[-1]:
+            effect = "recovered"
+        elif seq[0] > 0 >= seq[-1]:
+            effect = "lost"
+        elif flips:
+            effect = "unstable"
+        else:
+            effect = "stable"
+        out[g] = {
+            "l0_score": round(seq[0], 3),
+            "l4_score": round(seq[-1], 3),
+            "l0_positive": bool(seq[0] > 0),
+            "l4_positive": bool(seq[-1] > 0),
+            "effect": effect,
+            "first_flip": flips[0] if flips else None,
+            "flip_rungs": flips,
+            "margin_gain": round(seq[-1] - seq[0], 3),
+        }
+    return out
 
 
 def ink_map(bgr):
@@ -101,7 +179,10 @@ class Readout(object):
     """Frozen readout + input ladder. One instance is reusable across calls."""
 
     def __init__(self, model_path=None, wm_path=None, ref_path=None):
-        d = np.load(model_path or MODEL)
+        self.model_path = model_path or MODEL
+        with open(self.model_path, "rb") as fh:
+            self.model_sha256 = hashlib.sha256(fh.read()).hexdigest()
+        d = np.load(self.model_path)
         self.w = {g: (d[g + "_w"].astype(np.float32), float(d[g + "_b"][0])) for g in ("A", "B")}
         self.mu = {g: d[g + "_mu"].astype(np.float32) for g in ("A", "B")}
         self.sd = {g: d[g + "_sd"].astype(np.float32) for g in ("A", "B")}
@@ -183,6 +264,17 @@ class Readout(object):
                 "sharpness": round(float(sharp), 1), "glare_frac": round(glare, 4),
                 "flags": flags}
 
+    def provenance(self):
+        """Stable identifiers so a reading can be reproduced and audited."""
+        return {
+            "model": os.path.basename(self.model_path),
+            "model_sha256": self.model_sha256,
+            "version": __version__,
+            "thresholds": {"abstain_margin": ABSTAIN_MARGIN,
+                             "mark_min": MARK_MIN, "ecc_min": ECC_MIN},
+            "rungs": list(RUNGS),
+        }
+
     # ---- public ----------------------------------------------------------
     def read(self, image, include_crops=True, max_crop_side=260):
         t0 = time.time()
@@ -194,7 +286,8 @@ class Readout(object):
                     "reason": "card_not_found",
                     "message": "No Flu A+B wordmark found. Shoot the cassette closer, keep it in frame and in focus.",
                     "crops": {"L0": _jpeg_dataurl(bgr, max_crop_side)} if include_crops else {},
-                    "quality": {"flags": ["card_not_found"]}}
+                    "quality": {"flags": ["card_not_found"], "advice": _advice(["card_not_found"])},
+                    "provenance": self.provenance()}
 
         rungs, cc, canon = self.rungs(bgr, res)
         gray4, boxc = rungs["L4"]
@@ -209,6 +302,7 @@ class Readout(object):
                           "positive": bool(s > 0), "abstain": bool(abs(s) < ABSTAIN_MARGIN)}
             probs[g] = s
         quality = self.assess(cv2.cvtColor(canon, cv2.COLOR_BGR2GRAY), gray4, boxc, res, cc)
+        quality["advice"] = _advice(quality["flags"])
         summary = "%s %d 级 · %s %d 级" % (
             "甲流阳性" if verdict["A"]["positive"] else "甲流阴性", verdict["A"]["grade"],
             "乙流阳性" if verdict["B"]["positive"] else "乙流阴性", verdict["B"]["grade"])
@@ -227,11 +321,14 @@ class Readout(object):
                     x0, y0, x1, y1 = [int(v) for v in box]
                     img = img[max(0, y0):y1, max(0, x0):x1]
                 crops[name] = _jpeg_dataurl(img, max_crop_side)
+        scores_by_rung = {name: {g: round(self.score(feats(*self._fb(rungs[name])), g), 3)
+                                  for g in ("A", "B")} for name in RUNGS}
         return {"ok": True, "version": __version__, "ms": int((time.time() - t0) * 1000),
                 "summary": summary, "verdict": verdict, "quality": quality,
                 "notes": notes, "crops": crops,
-                "scores_by_rung": {name: {g: round(self.score(feats(*self._fb(rungs[name])), g), 3)
-                                          for g in ("A", "B")} for name in RUNGS}}
+                "attribution": _attribution(scores_by_rung),
+                "provenance": self.provenance(),
+                "scores_by_rung": scores_by_rung}
 
     @staticmethod
     def _fb(rung):

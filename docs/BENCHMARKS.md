@@ -97,15 +97,23 @@
 
 ## 9. 未完成的对照片臂
 
-视觉大模型（VLM）直接判读臂未完成：端点返回 `InvalidSubscription`（账户订阅到期），脚本 `pipeline/vlm_arm.py` 已留档三种消息格式（OpenAI content parts / 纯文本 / input_image）。这项不能写成结果，只能写成缺口。
+视觉大模型（VLM）直接判读臂未完成：端点返回 `InvalidSubscription`（账户订阅到期），脚本（项目工作区内的 `pipeline/vlm_arm.py`，不随仓库分发）已留档三种消息格式（OpenAI content parts / 纯文本 / input_image）。这项不能写成结果，只能写成缺口。
 
 ## 10. 复现
 
 ```bash
-# 仓库内可复现的指标（需要原始临床照片与标签，未随仓库分发）
-python pipeline/run_all.py --stage core     # 五档特征 -> 留一 -> 置信区间
-python pipeline/run_all.py --stage figs     # 轨迹图、总览图
-python pipeline/run_all.py --stage report   # 报告 -> 结构校验 -> 数字审计
+# 1) 任何人可跑：合成色卡 + 四张脱敏样例 + 权重哈希
+python -m benchmarks.run_public --json-out benchmarks/latest.json --markdown-out benchmarks/REPORT.md
+
+# 2) 六个契约测试
+python tests/test_core.py
+python tests/test_colorcard.py
+python tests/test_http.py
+python tests/test_mcp.py
+python tests/test_calibration.py
+python tests/test_benchmark.py
 ```
 
-`pipeline/audit_numbers.py` 逐个比对「字面量 = 实测值」，并检查每个数字至少被一份交付物引用；任何不一致会以非零退出中断。仓库内公开的四条样例可直接跑 `pytest tests -q` 验证核心行为。
+公共基准是回归护栏，不是临床性能证明；它验证「PDF 矢量色条 / 线条卡 / 色块卡 / 四例判读 / 权重哈希」五件事，5/5 才算通过。
+
+**临床 n=60 表不可在仓库内重跑**：需要 60 例原始手机照与院内 1–10 级读数，这些是临床记录，未随仓库分发。表、置信区间、逐例翻转与跨中心结果记录在 [技术报告](report/ReadLadder-technical-report-zh.docx) 与本文第 1–7 节；重跑必须自备经伦理审批的同构数据，并使用项目工作区内的 `pipeline/`。这正是把「公开可复现」与「临床证据」分开写的原因。

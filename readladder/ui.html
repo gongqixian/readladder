@@ -130,7 +130,7 @@
 <header class="topbar">
   <div class="wrap">
     <div class="mark">RL</div>
-    <div class="brand">ReadLadder<small>比色卡判读平台 · 0.1.1</small></div>
+    <div class="brand">ReadLadder<small>比色卡判读平台 · 0.2.0</small></div>
     <div class="badge"><span class="dot" id="dot"></span><span id="health">连接中…</span></div>
   </div>
 </header>
@@ -527,6 +527,33 @@ $("#goModel").onclick = async () => {
   $("#mCount").textContent = "共 " + state.modelRows.length + " 张";
   $("#csvModel").disabled = false; btn.disabled = false;
 };
+function effectOf(scores, g) {
+  if (!scores) return null;
+  const keys = ["L0", "L1", "L2", "L3", "L4"];
+  const seq = keys.map(k => scores[k] ? Number(scores[k][g]) : NaN);
+  if (seq.some(v => !isFinite(v))) return null;
+  const flips = [];
+  for (let i = 1; i < seq.length; i++) if ((seq[i] > 0) !== (seq[i - 1] > 0)) flips.push(keys[i]);
+  let effect = "stable";
+  if (seq[0] <= 0 && seq[seq.length - 1] > 0) effect = "recovered";
+  else if (seq[0] > 0 && seq[seq.length - 1] <= 0) effect = "lost";
+  else if (flips.length) effect = "unstable";
+  return { effect, first: flips[0] || null, l0: seq[0], l4: seq[seq.length - 1] };
+}
+function effectLabel(e) {
+  if (!e) return "-";
+  if (e.effect === "recovered") return e.first + " 翻阳";
+  if (e.effect === "lost") return e.first + " 翻阴";
+  if (e.effect === "unstable") return "输入不稳定";
+  return e.l0 > 0 ? "稳定阳性" : "稳定阴性";
+}
+function effectColor(e) {
+  if (!e) return "#667085";
+  if (e.effect === "recovered") return "#067647";
+  if (e.effect === "lost") return "#b42318";
+  if (e.effect === "unstable") return "#b54708";
+  return "#667085";
+}
 function addModelRow(j) {
   const tr = document.createElement("tr");
   if (!j.ok) {
@@ -534,10 +561,14 @@ function addModelRow(j) {
     $("#mRows").appendChild(tr); return;
   }
   const a = j.verdict.A, b = j.verdict.B;
-  const cell = v => (v.positive ? '<span class="pill pos">阳性</span>' : '<span class="pill ok">阴性</span>') +
-    " <b>" + esc(v.grade) + "</b> 级 <span class=\"muted\">±1</span>" +
-    '<div class="meta" style="font-size:11px;color:#667085;margin-top:4px">score ' + esc(scoreText(v.score)) + " · p " + esc(v.probability ?? v.prob ?? "-") + "</div>";
-  tr.innerHTML = "<td>" + esc(j.name) + "</td><td>" + cell(a) + "</td><td>" + cell(b) + "</td>" +
+  const cell = (v, g) => {
+    const e = effectOf(j.scores_by_rung, g);
+    const flip = e && e.effect !== "stable" ? '<div style="font-size:11px;margin-top:3px;color:' + effectColor(e) + '">' + esc(effectLabel(e)) + "</div>" : "";
+    return (v.positive ? '<span class="pill pos">阳性</span>' : '<span class="pill ok">阴性</span>') +
+      " <b>" + esc(v.grade) + "</b> 级 <span class=\"muted\">±1</span>" +
+      '<div class="meta" style="font-size:11px;color:#667085;margin-top:4px">score ' + esc(scoreText(v.score)) + " · p " + esc(v.probability ?? v.prob ?? "-") + "</div>" + flip;
+  };
+  tr.innerHTML = "<td>" + esc(j.name) + "</td><td>" + cell(a, "A") + "</td><td>" + cell(b, "B") + "</td>" +
     "<td>" + (j.quality && j.quality.flags && j.quality.flags.length ? '<span class="pill warn">' + esc(j.quality.flags.join(", ")) + "</span>" : '<span class="pill ok">通过</span>') + "</td><td>" + fmt(j.ms) + "</td>";
   tr.onclick = () => showDetail(j);
   $("#mRows").appendChild(tr);
@@ -554,15 +585,25 @@ function showDetail(j) {
       '<div class="s">A ' + esc(r[k] ? scoreText(r[k].A) : "-") + " · B " + esc(r[k] ? scoreText(r[k].B) : "-") + "</div></div>";
   }).join("");
   const flags = j.quality && j.quality.flags ? j.quality.flags : [];
+  const ea = effectOf(r, "A"), eb = effectOf(r, "B");
+  const attr = [];
+  if (ea) attr.push("甲流：" + effectLabel(ea) + "（L0 " + scoreText(ea.l0) + " → L4 " + scoreText(ea.l4) + "）");
+  if (eb) attr.push("乙流：" + effectLabel(eb) + "（L0 " + scoreText(eb.l0) + " → L4 " + scoreText(eb.l4) + "）");
+  const adv = j.quality && j.quality.advice;
+  const adviceHtml = adv ? '<div style="font-size:12px;color:#475467;margin:6px 0 8px">重拍建议：' + esc(adv.zh || adv.code) + "</div>" : "";
   $("#mDetail").innerHTML = '<div class="muted" style="font-size:13px;margin-bottom:2px">' + esc(j.name) + " · 同一冻结权重，五档输入" +
-    (flags.length ? " · 质量告警：" + esc(flags.join(", ")) : "") + "</div><div class=\"rungs\">" + imgs + "</div>";
+    (flags.length ? " · 质量告警：" + esc(flags.join(", ")) : "") + "</div>" +
+    '<div style="font-size:12px;color:#344054;margin:4px 0 2px">输入条件归因：' + esc(attr.join("；") || "-") + "</div>" + adviceHtml +
+    '<div class="rungs">' + imgs + "</div>";
 }
 $("#csvModel").onclick = () => {
-  const rows = [["文件名", "结论", "甲流等级", "甲流阳性", "甲流分数", "乙流等级", "乙流阳性", "乙流分数", "质量标记", "耗时(ms)"]];
+  const rows = [["文件名", "结论", "甲流等级", "甲流阳性", "甲流分数", "甲流输入条件", "乙流等级", "乙流阳性", "乙流分数", "乙流输入条件", "质量标记", "重拍建议", "耗时(ms)"]];
   state.modelRows.forEach(j => {
-    if (!j.ok) { rows.push([j.name, j.reason || "failed"]); return; }
+    if (!j.ok) { rows.push([j.name, j.reason || "failed", "", "", "", "", "", "", "", "", "", "", ""]); return; }
     const a = j.verdict.A, b = j.verdict.B;
-    rows.push([j.name, j.summary, a.grade, a.positive ? 1 : 0, a.score, b.grade, b.positive ? 1 : 0, b.score, j.quality.flags.join("|"), j.ms]);
+    const ea = effectOf(j.scores_by_rung, "A"), eb = effectOf(j.scores_by_rung, "B");
+    const adv = j.quality.advice || {};
+    rows.push([j.name, j.summary, a.grade, a.positive ? 1 : 0, a.score, effectLabel(ea), b.grade, b.positive ? 1 : 0, b.score, effectLabel(eb), j.quality.flags.join("|"), adv.zh || adv.code || "", j.ms]);
   });
   const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
   const a = document.createElement("a");

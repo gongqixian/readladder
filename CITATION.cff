@@ -11,8 +11,8 @@ authors:
   - family-names: "Gong"
     given-names: "Qixian"
     affiliation: "Zhejiang University"
-date-released: "2026-11-28"
-version: "0.1.1"
+date-released: "2026-11-29"
+version: "0.2.0"
 license: MIT
 repository-code: "https://github.com/gongqixian/readladder"
 keywords:
