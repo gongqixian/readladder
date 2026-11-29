@@ -3,83 +3,593 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ReadLadder · 浏览器判读</title>
-<link rel="stylesheet" href="style.css">
+<title>ReadLadder · 比色卡判读平台</title>
+<style>
+  :root{
+    --ink:#0f1115;--muted:#667085;--soft:#f7f8fa;--line:#e6e8ec;
+    --pos:#b42318;--neg:#067647;--warn:#b54708;--blue:#175cd3;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:#fff;color:var(--ink);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input,select{font:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+  .topbar{border-bottom:1px solid var(--line);background:rgba(255,255,255,.92);position:sticky;top:0;z-index:20;backdrop-filter:saturate(180%) blur(12px)}
+  .topbar .wrap{height:68px;display:flex;align-items:center;gap:13px}
+  .mark{width:34px;height:34px;border:1.5px solid var(--ink);border-radius:9px;display:grid;place-items:center;font:700 13px/1 "Segoe UI",sans-serif;letter-spacing:.3px;flex:0 0 auto}
+  .brand{font-weight:650;letter-spacing:-.2px}
+  .brand small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:1px}
+  .badge{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:#fff}
+  .dot{width:7px;height:7px;border-radius:50%;background:#12b76a}
+  .dot.bad{background:#f04438}
+  main{padding:0 0 70px}
+  .tabs{display:flex;gap:6px;padding:26px 0 0}
+  .tab{border:0;background:none;color:var(--muted);padding:9px 14px;border-radius:9px;cursor:pointer;font-size:14px}
+  .tab:hover{background:var(--soft);color:var(--ink)}
+  .tab.on{background:var(--ink);color:#fff}
+  .panel{display:none}
+  .panel.on{display:block}
+  .hero{padding:42px 0 30px;display:grid;grid-template-columns:1.42fr .58fr;gap:40px;align-items:end}
+  .eyebrow{font-size:12px;font-weight:650;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  h1{font-size:44px;line-height:1.16;letter-spacing:-1.5px;margin:0 0 16px;font-weight:720}
+  .lede{font-size:16px;color:#475467;margin:0;max-width:680px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:20px 24px;padding:22px 0 6px;border-top:1px solid var(--line)}
+  .stat b{display:block;font-size:28px;line-height:1.1;letter-spacing:-.8px;font-weight:680}
+  .stat span{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+  .grid{display:grid;grid-template-columns:1.34fr .66fr;gap:20px;align-items:start}
+  .card{border:1px solid var(--line);border-radius:var(--radius);background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.035);overflow:hidden}
+  .card-h{display:flex;align-items:center;gap:10px;padding:17px 20px;border-bottom:1px solid var(--line);background:#fff}
+  .card-h b{font-size:14px;font-weight:650}
+  .card-h .muted{margin-left:auto;font-size:12px}
+  .card-b{padding:20px}
+  .subtle{background:var(--soft)}
+  .zone{
+    border:1.5px dashed #cfd4dc;border-radius:14px;padding:24px 18px;background:var(--soft);
+    text-align:center;cursor:pointer;transition:border-color .15s,background .15s;
+  }
+  .zone.hot{border-color:var(--ink);background:#eef0f4}
+  .zone h3{margin:0 0 5px;font-size:15px;font-weight:650}
+  .zone p{margin:0;color:var(--muted);font-size:12px}
+  .zone .picked{margin-top:12px;font-size:12px;color:#344054;min-height:18px}
+  .zone .picked.good{color:var(--neg);font-weight:600}
+  .zone .picked.bad{color:var(--pos)}
+  .btns{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:9px 14px;font-size:13px;cursor:pointer;transition:.15s}
+  .btn:hover{border-color:#98a2b3;background:#fcfcfd}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn.primary:hover{opacity:.9}
+  .btn:disabled{opacity:.42;cursor:not-allowed}
+  .btn.sm{padding:6px 10px;font-size:12px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:18px 20px;border-top:1px solid var(--line)}
+  .actions .prog{color:var(--muted);font-size:12px;margin-left:2px}
+  .bar{height:5px;background:#eef0f4;border-radius:99px;overflow:hidden;margin:0 20px 18px}
+  .bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+  .orderline{display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:12px;flex-wrap:wrap}
+  .orderline .orderlabel{white-space:nowrap;font-size:12px;color:var(--muted)}
+  .orderline #order{flex:1 1 150px;min-width:0}
+  .orderline #reExtract{flex:0 0 auto;white-space:nowrap}
+  select{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px;background:#fff;color:var(--ink)}
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
+  .sw{font-size:10px;color:var(--muted);text-align:center}
+  .sw i{display:block;height:42px;border-radius:8px;border:1px solid rgba(0,0,0,.10)}
+  .refmeta{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.7}
+  .flow{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+  .flow span{border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:11px;color:#475467;background:#fff}
+  .hint{font-size:12px;color:var(--muted);line-height:1.75;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .out{margin-top:20px}
+  .table-wrap{overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650;background:#fbfbfc;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#fcfcfd}
+  .chip{display:inline-block;width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.14);vertical-align:-3px;margin-right:7px}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid;white-space:nowrap}
+  .pill.ok{color:var(--neg);border-color:#abefc6;background:#ecfdf3}
+  .pill.warn{color:var(--warn);border-color:#fedf89;background:#fffaeb}
+  .pill.pos{color:var(--pos);border-color:#fecdca;background:#fef3f2}
+  .muted{color:var(--muted)}
+  .empty{padding:34px 20px;text-align:center;color:var(--muted);font-size:13px}
+  .empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:5px}
+  .verdict{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .vbox{border:1px solid var(--line);border-radius:12px;padding:14px}
+  .vbox .lab{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+  .vbox .big{font-size:21px;font-weight:700;letter-spacing:-.4px;margin-top:4px}
+  .vbox .meta{font-size:12px;color:var(--muted);margin-top:3px}
+  .score-line{height:5px;border-radius:99px;background:#eef0f4;margin-top:9px;overflow:hidden}
+  .score-line i{display:block;height:100%;background:var(--pos)}
+  .rungs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+  .rung{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff}
+  .rung img{width:100%;height:128px;object-fit:contain;background:var(--soft);border-radius:6px;display:block}
+  .rung .k{font-size:11px;color:var(--muted);margin-top:6px}
+  .rung .s{font-size:11px;line-height:1.5;margin-top:2px}
+  footer{border-top:1px solid var(--line);margin-top:42px;padding-top:18px;color:var(--muted);font-size:12px;line-height:1.8}
+  @media (max-width:980px){
+    .hero{grid-template-columns:1fr;gap:22px}
+    .grid{grid-template-columns:1fr}
+    h1{font-size:36px}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 18px}
+    .hero{padding-top:32px}
+    h1{font-size:30px}
+    .two{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr}
+    .rungs{grid-template-columns:1fr 1fr}
+    .verdict{grid-template-columns:1fr}
+  }
+</style>
 </head>
 <body>
-<header class="top">
-  <div class="brand">
+<header class="topbar">
+  <div class="wrap">
     <div class="mark">RL</div>
-    <div>
-      <h1>ReadLadder <span>浏览器判读</span></h1>
-      <p>一张手机照片 · 冻结读出模型 · 不上传任何服务器</p>
-    </div>
-  </div>
-  <div class="top-actions">
-    <a class="doclink" href="readme.html">项目说明</a>
-    <a class="doclink" href="offline.html">单文件离线版</a>
-    <a class="doclink" href="https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/">备用镜像</a>
-    <div class="pill"><span class="dot"></span> 本地计算 · CPU</div>
+    <div class="brand">ReadLadder<small>比色卡判读平台 · 0.1.1</small></div>
+    <div class="badge"><span class="dot" id="dot"></span><span id="health">连接中…</span></div>
   </div>
 </header>
 
-<main>
-  <section class="intro">
-    <h2>一张手机照片，读出甲流 / 乙流两条线</h2>
-    <p style="font-size:12px;letter-spacing:.08em;color:#6b7280;margin:-4px 0 14px">在线演示 · 纯浏览器单文件</p>
-    <p>这是同一套 <b>L4 光度归一 + 80 维条带特征 + 冻结逻辑回归</b> 的浏览器实现。自动字标检测与 ECC 精修在 Python 版里完成；这里用你点的卡盒四角做透视归一，省掉终端和安装。</p>
-    <div class="metrics">
-      <div><b>0.852</b><span>甲流 L4 AUC</span></div>
-      <div><b>0.917</b><span>甲流 L4 准确率</span></div>
-      <div><b>0.814</b><span>乙流 L4 AUC</span></div>
-      <div><b>n=60</b><span>留一交叉验证</span></div>
-    </div>
-  </section>
+<main class="wrap">
+  <div class="tabs">
+    <button class="tab on" data-p="generic">通用比色卡</button>
+    <button class="tab" data-p="model">Flu A+B 模型（已验证）</button>
+  </div>
 
-  <section class="workspace">
-    <div class="panel stage-panel">
-      <div class="toolbar">
-        <button id="sampleBtn" class="btn primary">用示例照片</button>
-        <label class="btn ghost">上传照片<input id="fileInput" type="file" accept="image/*"></label>
-        <button id="resetBtn" class="btn ghost">重选四角</button>
-        <span id="hint" class="hint">先点「用示例照片」，或上传一张 Flu A+B 检测卡照片。</span>
+  <!-- ================================================= generic ========== -->
+  <section class="panel on" id="p-generic">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">任意比色卡 · 参照驱动</div>
+        <h1>一张参照卡，<br>定义你自己的一套等级</h1>
+        <p class="lede">左边放现场照片，右边放比色示例——色卡照片、分级试纸、PDF 页或色阶 JSON。判读只做一件事：把样品显色区的中位色投到这套色阶上，报最接近的整数等级与色差。</p>
       </div>
-      <div id="stageWrap" class="stage-wrap">
-        <canvas id="stage"></canvas>
-        <div id="stageEmpty" class="stage-empty">
-          <div class="big">拖入照片，或点上方按钮</div>
-          <div>支持 jpg / png；照片只在本机浏览器里处理</div>
+      <div class="stats">
+        <div class="stat"><b>1–N</b><span>任意级数</span></div>
+        <div class="stat"><b>ΔE00</b><span>CIEDE2000 色差</span></div>
+        <div class="stat"><b>本机</b><span>照片不上传</span></div>
+        <div class="stat"><b>0</b><span>需要安装的模型</span></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-h"><b>开始判读</b><span class="muted">两张输入，一步完成</span></div>
+        <div class="card-b">
+          <div class="two">
+            <div class="zone" id="zSamples">
+              <h3>1 · 原始图片</h3>
+              <p>拖入照片，或多选 / 选文件夹 · jpg png</p>
+              <div class="picked" id="samplesInfo">尚未选择</div>
+              <div class="btns">
+                <button class="btn sm" id="pickFiles">选择图片</button>
+                <button class="btn sm" id="pickFolder">选择文件夹</button>
+              </div>
+              <input type="file" id="fFiles" accept="image/*" multiple hidden>
+              <input type="file" id="fFolder" webkitdirectory directory multiple hidden>
+            </div>
+
+            <div class="zone" id="zRef">
+              <h3>2 · 比色示例</h3>
+              <p>色卡 / 分级试纸 / 说明书 PDF / 色阶 JSON</p>
+              <div class="picked" id="refInfo">尚未载入参照</div>
+              <div class="btns"><button class="btn sm" id="pickRef">选择参照</button></div>
+              <input type="file" id="fRef" accept="image/*,.pdf,.json" hidden>
+            </div>
+          </div>
         </div>
+        <div class="actions">
+          <button class="btn primary" id="go" disabled>开始判读</button>
+          <button class="btn" id="csv" disabled>导出 CSV</button>
+          <span class="prog" id="prog"></span>
+        </div>
+        <div class="bar"><i id="progBar"></i></div>
+      </section>
+
+      <aside class="card">
+        <div class="card-h"><b>参照色阶</b><span class="muted" id="refCount">尚未载入</span></div>
+        <div class="card-b">
+          <div id="refBox" style="display:none">
+            <div class="orderline"><span class="orderlabel">色阶顺序</span>
+              <select id="order">
+                <option value="luma" selected>按明度由浅到深（推荐）</option>
+                <option value="reading">按版面阅读顺序（左→右、上→下）</option>
+              </select>
+              <button class="btn sm" id="reExtract">重新提取</button>
+            </div>
+            <div class="swatches" id="swatches"></div>
+            <div class="refmeta" id="refMeta"></div>
+          </div>
+          <div class="empty" id="refEmpty"><b>还没有参照</b>上传一张色卡、分级试纸或 PDF，<br>系统会抽出 1–N 级颜色。</div>
+          <div class="flow"><span>白平衡</span><span>卡面定位</span><span>显色区定位</span><span>CIEDE2000 匹配</span><span>整数等级</span><span>歧义弃权</span></div>
+          <div class="hint">通用路径按参考色阶给等级，不做临床结论。照片只在本机浏览器计算，不上传任何服务器。</div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="card out" id="genericOut" style="display:none">
+      <div class="card-h"><b>判读结果</b><span class="muted" id="gCount"></span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>文件</th><th>等级</th><th>参照色</th><th>样品色</th><th>色差 ΔE00</th><th>判定</th></tr></thead>
+          <tbody id="gRows"></tbody>
+        </table>
       </div>
-      <ol class="steps">
-        <li>按 <b>左上 → 右上 → 右下 → 左下</b> 点卡盒的四个角</li>
-        <li>点「开始判读」，得到甲流 / 乙流阴阳性与 1–10 级</li>
-        <li>分数绝对值 &lt; 0.35 会标「建议人工复核」</li>
-      </ol>
-      <div class="runrow">
-        <button id="runBtn" class="btn primary" disabled>开始判读</button>
-        <span id="quadInfo" class="mono">四角：0 / 4</span>
+    </section>
+  </section>
+
+  <!-- ================================================= model ============ -->
+  <section class="panel" id="p-model">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Flu A+B · 冻结读出模型</div>
+        <h1>一张手机照片，<br>读出甲流 / 乙流两条线</h1>
+        <p class="lede">同一条 L4 光度归一管线、同一组冻结权重。输出阴阳性、1–10 级整数等级（±1）、质量告警与 L0–L4 五档归因。适用于 Flu A+B 卡盒。</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>0.852</b><span>甲流 L4 AUC</span></div>
+        <div class="stat"><b>0.917</b><span>甲流 L4 准确率</span></div>
+        <div class="stat"><b>0.814</b><span>乙流 L4 AUC</span></div>
+        <div class="stat"><b>n=60</b><span>留一交叉验证</span></div>
       </div>
     </div>
 
-    <aside class="panel result-panel">
-      <div class="panel-head"><h3>判读结果</h3><span id="elapsed" class="mono"></span></div>
-      <div id="result" class="result empty">还没有读数。选一张照片并点四个角。</div>
-    </aside>
+    <div class="grid">
+      <section class="card">
+        <div class="card-h"><b>上传检测卡照片</b><span class="muted">支持多张 · jpg png</span></div>
+        <div class="card-b">
+          <div class="zone" id="zModel" style="min-height:212px">
+            <h3>拖入 Flu A+B 检测卡照片</h3>
+            <p>现场照、台面照、手持照都可以；卡面小、倾斜、偏色也能处理</p>
+            <div class="picked" id="modelInfo">尚未选择</div>
+            <div class="btns">
+              <button class="btn sm" id="pickModel">选择图片</button>
+              <button class="btn sm" id="useSample">用示例照片试一下</button>
+            </div>
+            <input type="file" id="fModel" accept="image/*" multiple hidden>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="goModel" disabled>开始判读</button>
+          <button class="btn" id="csvModel" disabled>导出 CSV</button>
+          <span class="prog" id="modelProg"></span>
+        </div>
+        <div class="bar"><i id="modelBar"></i></div>
+      </section>
+
+      <aside class="card">
+        <div class="card-h"><b>这条路径在做什么</b><span class="muted">L0 → L4</span></div>
+        <div class="card-b">
+          <div class="flow"><span>L0 原图</span><span>L1 裁卡</span><span>L2 字标归一</span><span>L3 ECC 精修</span><span>L4 光度归一</span><span>冻结读出</span></div>
+          <div class="hint" style="border-top:0;padding-top:14px;margin-top:12px">分数 &gt; 0 判阳性；|分数| &lt; 0.35 建议人工复核。等级是 8 档经验映射，不是浓度测量。参考指标：留一 n=60，甲流 AUC 0.852 / 准确率 0.917，乙流 AUC 0.814 / 准确率 0.783。</div>
+          <div class="hint">跨中心只保留排序能力：市一留出 173 例 AUC 0.920，湖南 156 例 0.710；阈值必须按中心重标定。</div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="card out" id="modelOut" style="display:none">
+      <div class="card-h"><b>判读结果</b><span class="muted" id="mCount"></span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>文件</th><th>甲流 A</th><th>乙流 B</th><th>质量</th><th>耗时</th></tr></thead>
+          <tbody id="mRows"></tbody>
+        </table>
+      </div>
+      <div class="card-b" id="mDetail"></div>
+    </section>
   </section>
 
-  <section class="notes">
-    <h3>在线演示和本地完整版是什么关系</h3>
-    <div class="grid3">
-      <div><h4>同一套读数</h4><p>L4 光度学（形态学平场、纸白 88 分位、对数光密度）、64×16 条带剖面、冻结权重、0.35 弃权阈值、1–10 级经验映射。同一张卡的方向与本地版一致。</p></div>
-      <div><h4>只裁掉服务端</h4><p>在线版用手点四角代替字标模板搜索，没有 ECC 仿射精修；通用比色卡、PDF 参照、批量、CLI、MCP 都在本地完整版里，不在这个纯静态页面里。</p></div>
-      <div><h4>本地完整版</h4><p>解压 Windows 包，双击 ReadLadder.exe，浏览器打开 127.0.0.1:8770。完整版多出自动字标、ECC、双上传区、PDF 参照、批量导出和 MCP 五工具。</p></div>
-    </div>
-  </section>
+  <footer>
+    ReadLadder 是研究与流程验证工具，不是医疗器械。通用路径按参考色阶给等级；Flu A+B 路径的完整验证指标、边界与复现代码见 GitHub 仓库。照片只在本机浏览器计算，不上传任何服务器。
+  </footer>
 </main>
-<footer>ReadLadder 0.1.1 · 浏览器演示 · 权重来自 60 例临床手机照的留一交叉验证</footer>
 
 <script src="model.js"></script>
-<script src="app.js"></script>
+<script src="online_adapter.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const state = { samples: [], refId: null, palette: null, refFile: null, genericRows: [], modelFiles: [], modelRows: [] };
+
+/* ---------------- tabs ---------------- */
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
+  document.querySelectorAll(".panel").forEach(x => x.classList.remove("on"));
+  t.classList.add("on");
+  $("#p-" + t.dataset.p).classList.add("on");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* ---------------- health ---------------- */
+async function health() {
+  try {
+    const r = await fetch("/api/health"); const j = await r.json();
+    $("#dot").classList.remove("bad");
+    $("#health").textContent = "服务正常 · 已读 " + (j.reads || 0) + " 张 · 本机 CPU";
+  } catch (e) {
+    $("#dot").classList.add("bad");
+    $("#health").textContent = "服务未连接";
+  }
+}
+health(); setInterval(health, 5000);
+
+/* ---------------- helpers ---------------- */
+function fmt(n) { return n >= 1000 ? (n / 1000).toFixed(1) + " s" : n + " ms"; }
+function scoreText(v) {
+  if (v === null || v === undefined || v === "") return "-";
+  const n = Number(v);
+  if (!isFinite(n)) return String(v);
+  return (n > 0 ? "+" : "") + n.toFixed(2);
+}
+function base64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(",")[1]);
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+function setBar(el, n, total) {
+  if (!el) return;
+  el.style.width = total ? Math.round(n / total * 100) + "%" : "0";
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* ---------------- generic: samples ---------------- */
+function acceptSamples(files) {
+  const arr = Array.from(files).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png)$/i.test(f.name));
+  if (!arr.length) return;
+  const seen = new Set(state.samples.map(f => f.name + f.size));
+  arr.forEach(f => { if (!seen.has(f.name + f.size)) state.samples.push(f); });
+  $("#samplesInfo").textContent = "已选 " + state.samples.length + " 张：" + state.samples.slice(0, 3).map(f => f.name).join("、") + (state.samples.length > 3 ? " …" : "");
+  $("#samplesInfo").className = "picked good";
+  syncGo();
+}
+$("#pickFiles").onclick = e => { e.stopPropagation(); $("#fFiles").click(); };
+$("#pickFolder").onclick = e => { e.stopPropagation(); $("#fFolder").click(); };
+$("#fFiles").onchange = e => acceptSamples(e.target.files);
+$("#fFolder").onchange = e => acceptSamples(e.target.files);
+
+/* ---------------- generic: reference ---------------- */
+async function acceptRef(file) {
+  if (!file) return;
+  state.refFile = file;
+  $("#refInfo").textContent = "载入中：" + file.name;
+  $("#refInfo").className = "picked";
+  await uploadRef();
+}
+async function uploadRef() {
+  const f = state.refFile; if (!f) return;
+  try {
+    let ctype = f.type || (f.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "application/octet-stream");
+    if (f.name.toLowerCase().endsWith(".json")) ctype = "application/json";
+    const order = $("#order").value;
+    let body;
+    if (ctype === "application/json") {
+      let obj;
+      try { obj = JSON.parse(await f.text()); }
+      catch (err) { throw new Error("JSON 解析失败，请上传 {\"entries\":[...]} 格式"); }
+      if (!obj || !Array.isArray(obj.entries) || !obj.entries.length) throw new Error("JSON 里没有 entries 色阶数组");
+      body = JSON.stringify({ order: order, entries: obj.entries });
+    } else {
+      body = f;
+    }
+    $("#refInfo").textContent = "载入中：" + f.name;
+    const r = await fetch("/api/reference?order=" + order, {
+      method: "POST",
+      headers: { "Content-Type": ctype, "X-Filename": encodeURIComponent(f.name) },
+      body: body
+    });
+    let j;
+    try { j = await r.json(); } catch (err) { throw new Error("服务返回非 JSON（HTTP " + r.status + "）"); }
+    if (!j.id) throw new Error(j.hint || j.detail || j.error || ("参照载入失败（HTTP " + r.status + "）"));
+    state.refId = j.id; state.palette = j;
+    renderPalette(j);
+    $("#refInfo").textContent = f.name + " · " + j.n + " 级";
+    $("#refInfo").className = "picked good";
+    syncGo();
+  } catch (e) {
+    $("#refInfo").textContent = "参照载入失败：" + e.message;
+    $("#refInfo").className = "picked bad";
+    state.refId = null; state.palette = null; resetRefPreview(); syncGo();
+  }
+}
+const SOURCE_LABEL = { vector: "PDF 矢量色条", lines: "线条卡", patches: "色块", clusters: "聚类", image: "图像" };
+const MODE_LABEL = { vector: "矢量", lines: "线条", patches: "色块", clusters: "聚类" };
+function renderPalette(p) {
+  const entries = Array.isArray(p.entries) ? p.entries : [];
+  $("#refBox").style.display = "block";
+  $("#refEmpty").style.display = "none";
+  $("#refCount").textContent = entries.length + " 级";
+  $("#swatches").innerHTML = entries.map(e =>
+    '<div class="sw" title="' + esc(e.hex) + '"><i style="background:' + esc(e.hex) + '"></i>' + esc(e.level) + "</div>").join("");
+  $("#refMeta").innerHTML = "来源 " + esc(SOURCE_LABEL[p.source_kind] || p.source_kind || "图像") +
+    " · 提取方式 " + esc(MODE_LABEL[p.mode] || p.mode || "色块") +
+    " · 共 " + entries.length + " 级<br>每级取该区中位色；ΔE00 越小越接近。";
+}
+$("#pickRef").onclick = e => { e.stopPropagation(); $("#fRef").click(); };
+$("#fRef").onchange = e => acceptRef(e.target.files[0]);
+$("#reExtract").onclick = () => uploadRef();
+$("#order").onchange = () => { if (state.refFile) uploadRef(); };
+
+function syncGo() {
+  $("#go").disabled = !(state.samples.length && state.refId);
+}
+function resetRefPreview() {
+  $("#refBox").style.display = "none";
+  $("#refEmpty").style.display = "block";
+  $("#refCount").textContent = "尚未载入";
+}
+
+/* ---------------- generic: run ---------------- */
+$("#go").onclick = async () => {
+  if (!state.samples.length || !state.refId) return;
+  const btn = $("#go"); btn.disabled = true;
+  state.genericRows = [];
+  $("#genericOut").style.display = "block";
+  $("#gRows").innerHTML = "";
+  for (let i = 0; i < state.samples.length; i++) {
+    const f = state.samples[i];
+    $("#prog").textContent = "判读中 " + (i + 1) + "/" + state.samples.length + " · " + f.name;
+    setBar($("#progBar"), i, state.samples.length);
+    const t0 = performance.now();
+    try {
+      const b64 = await base64(f);
+      const r = await fetch("/api/read?mode=colorcard&ref=" + state.refId, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: b64 })
+      });
+      const j = await r.json();
+      j.name = f.name; j.wall = Math.round(performance.now() - t0);
+      state.genericRows.push(j); addGenericRow(j);
+    } catch (e) {
+      const j = { ok: false, error: e.message, name: f.name };
+      state.genericRows.push(j); addGenericRow(j);
+    }
+    setBar($("#progBar"), i + 1, state.samples.length);
+  }
+  $("#prog").textContent = "完成 " + state.genericRows.length + " 张";
+  $("#progBar").style.width = "0";
+  $("#gCount").textContent = "共 " + state.genericRows.length + " 张";
+  $("#csv").disabled = false; btn.disabled = false;
+};
+function addGenericRow(j) {
+  const tr = document.createElement("tr");
+  if (!j.ok) {
+    tr.innerHTML = '<td>' + esc(j.name) + '</td><td colspan="5" class="muted">失败：' + esc(j.error || j.reason) + "</td>";
+  } else {
+    const pill = j.abstain ? '<span class="pill warn">需人工复核</span>' : '<span class="pill ok">匹配</span>';
+    tr.innerHTML = "<td>" + esc(j.name) + "</td>" +
+      "<td><b>" + esc(j.level) + "</b> / " + esc(j.palette_n) + " 级</td>" +
+      '<td><span class="chip" style="background:' + esc(j.hex) + '"></span>' + esc(j.hex) + "</td>" +
+      '<td><span class="chip" style="background:' + esc(j.sample_hex) + '"></span>' + esc(j.sample_hex) + "</td>" +
+      "<td>" + esc(j.delta_e) + "（次近 " + esc(j.runner_up_level) + " 级, " + esc(j.runner_up_delta_e) + "）</td>" +
+      "<td>" + pill + "</td>";
+  }
+  $("#gRows").appendChild(tr);
+}
+$("#csv").onclick = () => {
+  const rows = [["文件名", "成功", "等级", "参照级数", "参照色", "样品色", "色差ΔE00", "与次近等级差距", "是否弃权", "耗时(ms)"]];
+  state.genericRows.forEach(j => rows.push([j.name, j.ok ? 1 : 0, j.level ?? "", j.palette_n ?? "",
+    j.hex ?? "", j.sample_hex ?? "", j.delta_e ?? "", j.margin ?? "", j.abstain ? 1 : 0, j.wall ?? ""]));
+  const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" }));
+  a.download = "readladder_colorcard.csv"; a.click();
+};
+
+/* ---------------- model path ---------------- */
+function acceptModel(files) {
+  const arr = Array.from(files).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png)$/i.test(f.name));
+  if (!arr.length) return;
+  state.modelFiles = arr;
+  $("#modelInfo").textContent = "已选 " + arr.length + " 张：" + arr.slice(0, 3).map(f => f.name).join("、");
+  $("#modelInfo").className = "picked good";
+  $("#goModel").disabled = false;
+}
+$("#pickModel").onclick = e => { e.stopPropagation(); $("#fModel").click(); };
+$("#fModel").onchange = e => acceptModel(e.target.files);
+$("#useSample").onclick = async e => {
+  e.stopPropagation();
+  try {
+    const r = await fetch("/samples/sample_01.jpg");
+    if (!r.ok) throw new Error("示例照片不存在（HTTP " + r.status + "）");
+    const b = await r.blob();
+    acceptModel([new File([b], "sample_01.jpg", { type: "image/jpeg" })]);
+  } catch (err) {
+    $("#modelInfo").textContent = "示例照片载入失败：" + err.message;
+    $("#modelInfo").className = "picked bad";
+  }
+};
+$("#goModel").onclick = async () => {
+  const btn = $("#goModel"); btn.disabled = true;
+  state.modelRows = []; $("#modelOut").style.display = "block"; $("#mRows").innerHTML = "";
+  $("#mDetail").innerHTML = "";
+  for (let i = 0; i < state.modelFiles.length; i++) {
+    const f = state.modelFiles[i];
+    $("#modelProg").textContent = "判读中 " + (i + 1) + "/" + state.modelFiles.length;
+    setBar($("#modelBar"), i, state.modelFiles.length);
+    try {
+      const b64 = await base64(f);
+      const r = await fetch("/api/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: b64 }) });
+      const j = await r.json(); j.name = f.name; state.modelRows.push(j); addModelRow(j);
+    } catch (e) {
+      const j = { ok: false, error: e.message, name: f.name };
+      state.modelRows.push(j); addModelRow(j);
+    }
+    setBar($("#modelBar"), i + 1, state.modelFiles.length);
+  }
+  $("#modelProg").textContent = "完成 " + state.modelRows.length + " 张";
+  $("#modelBar").style.width = "0";
+  $("#mCount").textContent = "共 " + state.modelRows.length + " 张";
+  $("#csvModel").disabled = false; btn.disabled = false;
+};
+function addModelRow(j) {
+  const tr = document.createElement("tr");
+  if (!j.ok) {
+    tr.innerHTML = "<td>" + esc(j.name) + '</td><td colspan="4" class="muted">失败：' + esc(j.reason || j.error) + "</td>";
+    $("#mRows").appendChild(tr); return;
+  }
+  const a = j.verdict.A, b = j.verdict.B;
+  const cell = v => (v.positive ? '<span class="pill pos">阳性</span>' : '<span class="pill ok">阴性</span>') +
+    " <b>" + esc(v.grade) + "</b> 级 <span class=\"muted\">±1</span>" +
+    '<div class="meta" style="font-size:11px;color:#667085;margin-top:4px">score ' + esc(scoreText(v.score)) + " · p " + esc(v.probability ?? v.prob ?? "-") + "</div>";
+  tr.innerHTML = "<td>" + esc(j.name) + "</td><td>" + cell(a) + "</td><td>" + cell(b) + "</td>" +
+    "<td>" + (j.quality && j.quality.flags && j.quality.flags.length ? '<span class="pill warn">' + esc(j.quality.flags.join(", ")) + "</span>" : '<span class="pill ok">通过</span>') + "</td><td>" + fmt(j.ms) + "</td>";
+  tr.onclick = () => showDetail(j);
+  $("#mRows").appendChild(tr);
+}
+function showDetail(j) {
+  const r = j.scores_by_rung || {};
+  const keys = ["L0", "L1", "L2", "L3", "L4"];
+  const names = { L0: "原图", L1: "裁卡", L2: "字标归一", L3: "ECC 精修", L4: "光度归一" };
+  const crops = Array.isArray(j.crops) ? j.crops : keys.map(k => (j.crops || {})[k]);
+  const imgs = keys.map((k, i) => {
+    const c = crops[i];
+    return '<div class="rung">' + (c ? '<img src="' + c + '">' : '<div class="empty" style="padding:40px 4px">无图</div>') +
+      '<div class="k">' + k + " · " + names[k] + "</div>" +
+      '<div class="s">A ' + esc(r[k] ? scoreText(r[k].A) : "-") + " · B " + esc(r[k] ? scoreText(r[k].B) : "-") + "</div></div>";
+  }).join("");
+  const flags = j.quality && j.quality.flags ? j.quality.flags : [];
+  $("#mDetail").innerHTML = '<div class="muted" style="font-size:13px;margin-bottom:2px">' + esc(j.name) + " · 同一冻结权重，五档输入" +
+    (flags.length ? " · 质量告警：" + esc(flags.join(", ")) : "") + "</div><div class=\"rungs\">" + imgs + "</div>";
+}
+$("#csvModel").onclick = () => {
+  const rows = [["文件名", "结论", "甲流等级", "甲流阳性", "甲流分数", "乙流等级", "乙流阳性", "乙流分数", "质量标记", "耗时(ms)"]];
+  state.modelRows.forEach(j => {
+    if (!j.ok) { rows.push([j.name, j.reason || "failed"]); return; }
+    const a = j.verdict.A, b = j.verdict.B;
+    rows.push([j.name, j.summary, a.grade, a.positive ? 1 : 0, a.score, b.grade, b.positive ? 1 : 0, b.score, j.quality.flags.join("|"), j.ms]);
+  });
+  const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" }));
+  a.download = "readladder_fluab.csv"; a.click();
+};
+
+/* ---------------- zone wiring ---------------- */
+["zSamples", "zRef", "zModel"].forEach(id => {
+  const el = $("#" + id);
+  el.addEventListener("click", e => {
+    if (e.target.tagName === "BUTTON" || e.target.tagName === "INPUT") return;
+    if (id === "zSamples") $("#fFiles").click();
+    else if (id === "zRef") $("#fRef").click();
+    else $("#fModel").click();
+  });
+  el.addEventListener("dragover", e => { e.preventDefault(); el.classList.add("hot"); });
+  el.addEventListener("dragleave", () => el.classList.remove("hot"));
+  el.addEventListener("drop", e => {
+    e.preventDefault(); el.classList.remove("hot");
+    if (id === "zSamples") acceptSamples(e.dataTransfer.files);
+    else if (id === "zRef") acceptRef(e.dataTransfer.files[0]);
+    else acceptModel(e.dataTransfer.files);
+  });
+});
+</script>
 </body>
 </html>
