@@ -45,7 +45,7 @@ export READLADDER_ALLOWED_ROOTS=/data/cases:/data/reference
 - 运行时依赖仅 `numpy` 与 `opencv-python-headless`；PDF 参照额外需要 `PyMuPDF`。
 - Windows 包内置固定版本的 Python 运行时与上述依赖，不联网安装。
 - 发布资产附 `SHA256SUMS.txt`；下载后先校验再解压。
-- 仓库的 CI 模板在 Ubuntu / Windows × Python 3.11 / 3.12 上跑九个测试与公共基准；本地等价入口是 `python scripts/verify_all.py`。
+- 仓库 CI 在 Ubuntu / Windows × Python 3.11 / 3.12 上运行九个测试与公共基准；本地等价入口是 `python scripts/verify_all.py`。
 
 ## 5. 报告问题
 
