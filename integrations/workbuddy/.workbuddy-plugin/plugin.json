@@ -1,0 +1,17 @@
+{
+  "name": "readladder",
+  "version": "0.1.1",
+  "description": "比色卡判读：任意色卡/试纸 + 参照（图片/PDF/JSON）匹配到 1-N 级；另含已验证的甲/乙型流感抗原卡模型。",
+  "author": {
+    "name": "巩祺贤"
+  },
+  "keywords": [
+    "colorimetric",
+    "color-card",
+    "poct",
+    "lateral-flow",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./mcp-config.json"
+}

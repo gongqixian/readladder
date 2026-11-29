@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "readladder"
+version = "0.1.1"
+description = "Colorimetric card reader: match any colour card, POCT strip or PDF reference to an ordinal scale; plus a validated Flu A+B lateral-flow model"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "Gong Qixian", email = "gongqixian@users.noreply.github.com" }]
+keywords = ["colorimetric", "color-card", "poct", "lateral-flow", "computer-vision", "mcp", "ivd"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Healthcare Industry",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Image Recognition",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+dependencies = [
+  "numpy>=1.23",
+  "opencv-python-headless>=4.8",
+]
+
+[project.optional-dependencies]
+pdf = ["PyMuPDF>=1.24"]
+dev = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/gongqixian/readladder"
+Repository = "https://github.com/gongqixian/readladder"
+Issues = "https://github.com/gongqixian/readladder/issues"
+Changelog = "https://github.com/gongqixian/readladder/blob/main/CHANGELOG.md"
+
+[project.scripts]
+readladder = "readladder.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["readladder*"]
+
+[tool.setuptools.package-data]
+readladder = ["ui.html", "models/*.json", "models/*.npz", "assets/*.png"]

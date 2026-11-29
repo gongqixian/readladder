@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use ReadLadder in academic work, please cite it as below."
+title: "ReadLadder: colorimetric card reading under input-condition control"
+abstract: >-
+  ReadLadder separates readout capability from acquisition quality for
+  colorimetric cards and lateral-flow strips. It ships a reference-driven
+  reader for arbitrary colour cards and a frozen Flu A+B model evaluated with
+  leave-one-out cross-validation on 60 clinical phone photos, plus a
+  cross-centre transfer study.
+authors:
+  - family-names: "Gong"
+    given-names: "Qixian"
+    affiliation: "Zhejiang University"
+date-released: "2026-11-28"
+version: "0.1.1"
+license: MIT
+repository-code: "https://github.com/gongqixian/readladder"
+keywords:
+  - colorimetric reading
+  - point-of-care testing
+  - lateral flow assay
+  - computer vision
+  - model Context Protocol
