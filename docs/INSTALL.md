@@ -8,9 +8,11 @@ ReadLadder 只依赖 Python 标准库 + numpy + OpenCV，全程 CPU。Python 3.9
 
 1. 打开 [Releases](https://github.com/gongqixian/readladder/releases/latest)，下载 `readladder-0.1.1-win.zip`。
 2. 解压到任意目录（路径不要带空格以外的特殊字符）。
-3. 双击 `scripts\start_platform.vbs`。
-   - 后台以 `pythonw` 启动，不弹黑框；
-   - 轮询 `/api/health` 通过后自动打开 `http://127.0.0.1:8770`；
+3. 双击根目录的 `ReadLadder.exe`。
+   - 原生 Windows 程序，不弹终端窗口；
+   - 自动以 `pythonw` 启动服务，端口通了以后打开 `http://127.0.0.1:8770`；
+   - 如果 SmartScreen 提示“Windows 已保护你的电脑”，点“更多信息 → 仍要运行”；
+   - 若 exe 被拦截，可改双击 `scripts\start_platform.vbs`（同样不弹黑框）；
    - 想生成桌面快捷方式：右键 `scripts\create_shortcut.ps1` → 使用 PowerShell 运行。
 4. 停止服务：任务管理器结束 `pythonw.exe`，或在命令行运行 `taskkill /im pythonw.exe /f`。
 
@@ -88,7 +90,7 @@ python -m pytest tests -q
 
 **打不开 PDF 参照** — 安装 `.[pdf]` extra；扫描版 PDF 没有文本层也能渲染，但请确认页面里色块清晰、无大面积反光。
 
-**Windows 双击 VBS 没反应** — 检查解压目录里是否有 `python\pythonw.exe`；若杀软拦截脚本宿主，改用 `python -m readladder serve --open`。
+**Windows 双击 ReadLadder.exe 没反应** — 必须先解压整个压缩包，exe 需要同级的 `python\pythonw.exe`；被 SmartScreen 拦截时点“更多信息 → 仍要运行”；仍不行就改双击 `scripts\start_platform.vbs`，或在命令行运行 `python -m readladder serve --open`。
 
 **企业网络无法 pip** — 使用国内镜像：`python -m pip install -e . -i https://pypi.tuna.tsinghua.edu.cn/simple`。
 

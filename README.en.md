@@ -2,6 +2,8 @@
 
 # ReadLadder
 
+**Zero-install browser demo:** https://gongqixian.github.io/readladder/
+
 **Colorimetric card reader — any colour card, test strip or PDF reference → integer level, ΔE and an abstention flag.**
 
 [![Release](https://img.shields.io/github/v/release/gongqixian/readladder?color=2f6f4e)](https://github.com/gongqixian/readladder/releases/latest)
@@ -28,7 +30,7 @@ python -m pip install -e ".[pdf]"
 python -m readladder serve --open     # http://127.0.0.1:8770
 ```
 
-On Windows you can unzip the release and double-click `scripts\start_platform.vbs`; it starts `pythonw` in the background and opens the browser, with no console window.
+On Windows, unzip the release and double-click `ReadLadder.exe`; it is a native no-console launcher that starts `pythonw`, waits for port 8770, then opens the browser. If SmartScreen blocks it, choose **More info → Run anyway**, or fall back to `scripts\start_platform.vbs`.
 
 ## What makes it different
 
