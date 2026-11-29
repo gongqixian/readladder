@@ -10,3 +10,6 @@ venv/
 .vscode/
 *.log
 tmp/
+*.exe
+tmp_*
+web_model.json

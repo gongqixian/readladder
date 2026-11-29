@@ -9,11 +9,11 @@
 [![MCP](https://img.shields.io/badge/MCP-5%20tools-6b4fbb)](docs/MCP.md)
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
-[平台截图](docs/images/ui.png)
+[**▶ 在线演示（免安装）**](https://gongqixian.github.io/readladder/) · [平台截图](docs/images/ui.png) · [技术报告](docs/report/ReadLadder-technical-report-zh.docx)
 
 </div>
 
-![ReadLadder 平台](docs/images/ui.png)
+> **先看这个**：[gongqixian.github.io/readladder](https://gongqixian.github.io/readladder/) — 浏览器里选一张示例照片，点卡盒四角，直接出甲流/乙流读数。不需要终端、不需要装 Python。下面的本地版多出自动字标、ECC、批量与 MCP。
 
 ---
 
@@ -27,6 +27,8 @@
 两种模式共用一套内核：白平衡 → 卡面定位 → 显色区定位 → 颜色匹配或冻结读出 → 质量与弃权。**所有计算在本机完成**，照片不上传。
 
 > 这不是医疗器械，也不做诊断。它做的是"把一张照片变成可复核的读数"，并明确告诉你哪些读数不该被采信。
+
+> README 里的平台截图与 GIF 都来自本地服务 `127.0.0.1:8770` 的真实运行，不是托管的公网页面；想零安装体验，用上面的[在线演示](https://gongqixian.github.io/readladder/)。
 
 ## 30 秒看懂
 
@@ -46,7 +48,7 @@
 **Windows（下载即用，无终端）**
 
 1. 到 [Releases](https://github.com/gongqixian/readladder/releases/latest) 下载 `readladder-0.1.1-win.zip`，解压到任意目录。
-2. 双击 `ReadLadder\scripts\start_platform.vbs`。压缩包内已含 Python 运行时与 numpy/OpenCV，不需要另装 Python、不联网。
+2. 双击 `ReadLadder\ReadLadder.exe`。压缩包内已含 Python 运行时与 numpy/OpenCV，不需要另装 Python、不联网；双击后不会弹出终端窗口，浏览器会自动打开。若系统拦截 exe，可改双击 `ReadLadder\scripts\start_platform.vbs`。
 3. 浏览器自动打开 [http://127.0.0.1:8770](http://127.0.0.1:8770)。已在运行则只开浏览器，不会重复起服务。
 
 **macOS / Linux**
