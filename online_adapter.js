@@ -463,7 +463,7 @@
       L2:thumbFromCanvas(canonCanvas), L3:thumbFromCanvas(canonCanvas), L4:thumbFromCanvas(l4Canvas)
     };
     var summary=(verdict.A.positive?"甲流阳性":"甲流阴性")+" "+verdict.A.grade+" 级 · "+(verdict.B.positive?"乙流阳性":"乙流阴性")+" "+verdict.B.grade+" 级";
-    return {ok:true,version:"0.1.1",ms:Math.round(performance.now()-t0),summary:summary,verdict:verdict,
+    return {ok:true,version:"0.2.0",ms:Math.round(performance.now()-t0),summary:summary,verdict:verdict,
       quality:{flags:flags,sharpness:Math.round(sharp*10)/10,glare_frac:Math.round(glare*10000)/10000},
       notes:["浏览器版：手动四角 + L4 光度归一 + 冻结权重"],crops:crops,scores_by_rung:{L4:scores}};
   }
@@ -529,7 +529,7 @@
 
   window.fetch=async function(input,init){
     var path=pathOf(input);
-    if(isPath(path,"/api/health")) return json({ok:true,version:"0.1.1",reads:reads,device:"cpu",modes:["model","colorcard"]});
+    if(isPath(path,"/api/health")) return json({ok:true,version:"0.2.0",reads:reads,device:"cpu",modes:["model","colorcard"]});
     if(isPath(path,SAMPLE_PATH)){
       if(window.__SAMPLE_B64__){
         var blob=b64ToBlob(window.__SAMPLE_B64__,"image/jpeg");
