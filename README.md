@@ -5,7 +5,6 @@
 **POCT colorimetric reader — 任意色卡 / 试纸 + 一份参照，读出整数等级、色差与弃权建议。**
 
 [![Release](https://img.shields.io/github/v/release/gongqixian/readladder?color=2f6f4e)](https://github.com/gongqixian/readladder/releases/latest)
-[![Tests](https://github.com/gongqixian/readladder/actions/workflows/ci.yml/badge.svg)](https://github.com/gongqixian/readladder/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.9%2B-3776ab)](pyproject.toml)
 [![MCP](https://img.shields.io/badge/MCP-5%20tools-6b4fbb)](docs/MCP.md)
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
@@ -223,7 +222,7 @@ python tests/test_http.py        # 起服务、health、/api/read
 python tests/test_colorcard.py   # 合成 10 级色阶、第 7 级命中、JSON 往返、HTTP 双上传
 ```
 
-四个契约测试都在 CI 上跑（Ubuntu + Windows，Python 3.11/3.12）。
+四个契约测试可直接运行；仓库同时提供 `.github/workflows/ci.yml` 模板，具备 workflow 权限时可启用 Ubuntu + Windows × Python 3.11/3.12 矩阵。
 
 ## 架构
 
@@ -257,7 +256,6 @@ tests/                 4 个契约测试
 scripts/               无终端启动器、快捷方式、技能安装
 docs/                  安装 / 使用 / MCP / 基准 / 架构 / FAQ / 技术报告
 integrations/          DSH、WorkBuddy、通用 MCP 配置
-.github/workflows/     CI
 ```
 
 ## 隐私与数据
