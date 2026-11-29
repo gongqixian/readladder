@@ -47,9 +47,10 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-a
   <article>
 <h1 id="readladder">ReadLadder · 比色卡判读平台</h1>
 <p><strong>POCT colorimetric reader — 任意色卡 / 试纸 + 一份参照，读出整数等级、色差与弃权建议。</strong></p>
-<p><a href="https://gongqixian.github.io/readladder/"><strong>▶ 在线演示（免安装）</strong></a> · <a href="https://gongqixian.github.io/readladder/readme.html"><strong>项目说明镜像</strong></a> · <a href="assets/ui.png">平台截图</a> · <a href="assets/report/ReadLadder-technical-report-zh.docx">技术报告</a></p>
+<p><a href="https://gongqixian.github.io/readladder/offline.html"><strong>▶ 在线演示（单文件，免安装）</strong></a> · <a href="https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/"><strong>备用镜像（jsDelivr）</strong></a> · <a href="https://gongqixian.github.io/readladder/readme.html"><strong>项目说明镜像</strong></a> · <a href="assets/ui.png">平台截图</a> · <a href="assets/report/ReadLadder-technical-report-zh.docx">技术报告</a></p>
 <blockquote>
-<p><strong>先看这个</strong>：<a href="https://gongqixian.github.io/readladder/">gongqixian.github.io/readladder</a> — 浏览器里选一张示例照片，点卡盒四角，直接出甲流/乙流读数。不需要终端、不需要装 Python。下面的本地版多出自动字标、ECC、批量与 MCP。</p>
+<p><strong>先看这个</strong>：<a href="https://gongqixian.github.io/readladder/offline.html">gongqixian.github.io/readladder/offline.html</a> — 单文件、无外部依赖；浏览器里选一张示例照片，点卡盒四角，直接出甲流/乙流读数。不需要终端、不需要装 Python。下面的本地版多出自动字标、ECC、批量与 MCP。</p>
+<p><strong>如果这个链接过一段时间打不开</strong>：静态站点本身不会到期，通常是 github.io 在当前网络被重置。用 <a href="https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/">jsDelivr 备用镜像</a>；还可以下载 <a href="https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/offline.html">单文件离线版</a>（或 <a href="https://gongqixian.github.io/readladder/offline.html">Pages 版</a>），保存到本地后双击打开，不需要网络。</p>
 <p><strong>GitHub 页面打不开？</strong> github.com 在部分网络下会连接超时；README 的完整镜像在 <a href="https://gongqixian.github.io/readladder/readme.html">gongqixian.github.io/readladder/readme.html</a>，内容与图片一致。</p>
 </blockquote>
 <hr />
@@ -62,12 +63,51 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-a
 <p>两种模式共用一套内核：白平衡 → 卡面定位 → 显色区定位 → 颜色匹配或冻结读出 → 质量与弃权。<strong>所有计算在本机完成</strong>，照片不上传。</p>
 <blockquote>
 <p>这不是医疗器械，也不做诊断。它做的是"把一张照片变成可复核的读数"，并明确告诉你哪些读数不该被采信。</p>
-<p>README 里的平台截图来自本地平台的真实运行（不是公网托管页面）；GIF 由同一批真实样例逐帧渲染，不是屏幕录制。想零安装体验，用上面的<a href="https://gongqixian.github.io/readladder/">在线演示</a>；想读完整文档又打不开 GitHub，用<a href="https://gongqixian.github.io/readladder/readme.html">项目说明镜像</a>。</p>
+<p>README 里的平台截图全部来自本地平台的真实运行（127.0.0.1:8770），不是合成图、也不是另一套界面。在线演示是同一套 L4 光度学与冻结权重的纯浏览器单文件实现，功能边界见下表。想零安装体验，用上面的<a href="https://gongqixian.github.io/readladder/offline.html">在线演示</a>；想读完整文档又打不开 GitHub，用<a href="https://gongqixian.github.io/readladder/readme.html">项目说明镜像</a>。</p>
 </blockquote>
 <h2 id="30">30 秒看懂</h2>
-<p><img alt="同一张照片，五档输入，模型权重不变" src="assets/demo.gif" /></p>
-<p>同一张 S008 现场照片，同一个冻结模型：L0 原图判为阴性，L4 光度归一后判为甲流阳性。中间四档没有换模型、没有调阈值、没有加数据。</p>
-<h2 id="_2">为什么值得一看</h2>
+<p><img alt="本地平台真实运行：同一张照片、五档输入、五档分数" src="assets/ui-final.png" /></p>
+<p>同一张 S008 现场照片，同一个冻结模型：L0 原图判为阴性，L4 光度归一后判为甲流阳性。中间四档没有换模型、没有调阈值、没有加数据。截图是本地平台 127.0.0.1:8770 的实际运行结果，点结果行展开 L0–L4 五档。</p>
+<h3 id="_2">本地完整版和在线演示，差在哪</h3>
+<p>在线演示是<strong>纯浏览器单文件</strong>，没有 Python 服务端；本地完整版是<strong>同一套内核 + 完整服务端</strong>。两者不是两套算法，边界在功能，不在读数：</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>本地完整版（8770）</th>
+<th>在线演示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自动字标检测 + ECC 精修</td>
+<td>有</td>
+<td>手点卡盒四角代替</td>
+</tr>
+<tr>
+<td>通用比色卡 / 线条卡 / PDF / JSON 参照</td>
+<td>有</td>
+<td>不做</td>
+</tr>
+<tr>
+<td>批量、CSV、CLI、MCP 五工具</td>
+<td>有</td>
+<td>不做</td>
+</tr>
+<tr>
+<td>安装</td>
+<td>解压双击 ReadLadder.exe</td>
+<td>打开网页</td>
+</tr>
+<tr>
+<td>L4 光度学 + 64×16 特征 + 冻结权重</td>
+<td>同一套</td>
+<td>同一套</td>
+</tr>
+</tbody>
+</table>
+<p>在线页顶部也写了同一句话；它不是“另一个简化算法”，只是把服务端能力裁掉后，保留一条可零安装验证的推理链。</p>
+<h2 id="_3">为什么值得一看</h2>
 <ol>
 <li><strong>可归因，而不只是一个准确率。</strong> Flu A+B 路径把同一张照片拆成 L0–L4 五档输入（原图 / 裁卡 / 字标归一 / ECC 精修 / 光度归一），同一个冻结模型各读一次。甲流阳性判读 AUC 从 <strong>0.679 升到 0.852</strong>、准确率 <strong>0.650 → 0.917</strong>，权重一次没改。这说明错误来自采集管线，而不是模型容量——这类结论在只报一个总分的评测里看不到。</li>
 <li><strong>不伪造精度。</strong> 平台对外只报整数等级：1–10 级直接做保序回归，±1 级命中只有 0.43；改成 8 档经验映射后是 0.83 / 0.78。所以 UI、CLI、CSV 全部输出 <code>9 级 ±1</code>，不输出两位小数。</li>
@@ -91,9 +131,9 @@ cd readladder
 python -m pip install -e &quot;.[pdf,dev]&quot;
 python -m readladder serve --open
 </code></pre>
-<h2 id="_3">平台怎么用</h2>
+<h2 id="_4">平台怎么用</h2>
 <p>平台有两个 tab：<strong>通用比色卡</strong> 与 <strong>Flu A+B 模型（已验证）</strong>。</p>
-<h3 id="_4">通用比色卡：两个上传区</h3>
+<h3 id="_5">通用比色卡：两个上传区</h3>
 <p><img alt="两个上传区" src="assets/ui-zones.png" /></p>
 <table>
 <thead>
@@ -153,7 +193,7 @@ python -m readladder serve --open
 <h3 id="flu-ab">Flu A+B：专用模型</h3>
 <p><img alt="Flu A+B 模型" src="assets/ui-model.png" /></p>
 <p>上传单张或多张检测卡照片，点行展开可以看到 L0–L4 五档裁剪、每档的 A/B 分数、字标匹配度与对齐残差。等级、±1 区间与质量告警都来自冻结权重，不需要联网。</p>
-<h2 id="_5">结果怎么读</h2>
+<h2 id="_6">结果怎么读</h2>
 <h3 id="json">通用模式（JSON）</h3>
 <pre><code class="language-json">{
   &quot;ok&quot;: true,
@@ -186,7 +226,7 @@ python -m readladder serve --open
 }
 </code></pre>
 <p><code>score</code> 是内部线性读数，只用于解释与排序，<strong>不对用户报小数</strong>；对外口径是"阴阳性 + 等级 ±1 + 是否弃权"。质量告警（<code>wordmark_weak</code> / <code>alignment_weak</code> / <code>blurry</code> / <code>glare</code>）出现时，结论不可信。</p>
-<h2 id="_6">命令行</h2>
+<h2 id="_7">命令行</h2>
 <pre><code class="language-bash"># 只提取色阶，保存后复用（图像 / PDF / JSON）
 python -m readladder reference chart.pdf --out chart.json
 python -m readladder reference strip.jpg --order luma
@@ -258,7 +298,7 @@ python -m readladder serve --port 8770 --open
 <li><strong>技能（可选）</strong>：<code>scripts/install_skill.ps1</code> 会把 <code>SKILL.md</code> 装到 <code>~/.dsh/skills/readladder</code>，agent 便知道何时该用、怎么解读。</li>
 </ul>
 <p>更多宿主与排错见 <a href="https://github.com/gongqixian/readladder/blob/main/docs/MCP.md">docs/MCP.md</a>。</p>
-<h2 id="_7">精度与验证</h2>
+<h2 id="_8">精度与验证</h2>
 <h3 id="flu-abn60">Flu A+B：五档输入对照（n=60，留一交叉验证）</h3>
 <table>
 <thead>
@@ -307,7 +347,7 @@ python -m readladder serve --port 8770 --open
 </tbody>
 </table>
 <p>逐例核对：甲流 L0 判错 21 例，L4 修好 17 例、弄坏 0 例；乙流 22 例错，修好 20 例、弄坏 1 例。错误是成批消失的，说明来源是系统性的几何与光度差异。</p>
-<h3 id="_8">跨中心：排序可迁，阈值不可迁</h3>
+<h3 id="_9">跨中心：排序可迁，阈值不可迁</h3>
 <table>
 <thead>
 <tr>
@@ -339,14 +379,14 @@ python -m readladder serve --port 8770 --open
 </tbody>
 </table>
 <p>换中心必须用 20–30 例（含 ≥5 例弱阳）重标定阈值；乙流没有跨出本批照片。完整表格、弃权曲线、免色卡自校准实验见 <a href="https://github.com/gongqixian/readladder/blob/main/docs/BENCHMARKS.md">docs/BENCHMARKS.md</a>。</p>
-<h3 id="_9">复现</h3>
+<h3 id="_10">复现</h3>
 <pre><code class="language-bash">python tests/test_core.py        # 四个内置样例与冻结权重一致
 python tests/test_mcp.py         # MCP 握手、5 工具、colorcard 调用
 python tests/test_http.py        # 起服务、health、/api/read
 python tests/test_colorcard.py   # 合成 10 级色阶、第 7 级命中、JSON 往返、HTTP 双上传
 </code></pre>
 <p>四个契约测试可直接运行；源码包附带 <code>.github/workflows/ci.yml</code> 模板，放入仓库并具备 workflow 权限后即可启用 Ubuntu + Windows × Python 3.11/3.12 矩阵。</p>
-<h2 id="_10">架构</h2>
+<h2 id="_11">架构</h2>
 <p><img alt="架构" src="assets/architecture.png" /></p>
 <table>
 <thead>
@@ -393,7 +433,7 @@ python tests/test_colorcard.py   # 合成 10 级色阶、第 7 级命中、JSON 
 <li><strong>整数等级。</strong> 10 级保序回归在 60 例上 ±1 命中仅 0.43；8 档经验映射达到 0.83/0.78。宁可粗一点，也不把噪声当精度。</li>
 <li><strong>通用模式不训练。</strong> 参照本身就是模型：换卡只换参照，零样本即可用。代价是它做颜色匹配，不做检测化学。</li>
 </ul>
-<h2 id="_11">项目结构</h2>
+<h2 id="_12">项目结构</h2>
 <pre><code>readladder/            包本体（内核、服务、CLI、MCP）
   models/              冻结权重与整数等级映射
   assets/              字标模板、规范帧中位数
@@ -403,13 +443,13 @@ scripts/               无终端启动器、快捷方式、技能安装
 docs/                  安装 / 使用 / MCP / 基准 / 架构 / FAQ / 技术报告
 integrations/          DSH、WorkBuddy、通用 MCP 配置
 </code></pre>
-<h2 id="_12">隐私与数据</h2>
+<h2 id="_13">隐私与数据</h2>
 <ul>
 <li>平台只监听 <code>127.0.0.1</code>，照片不上传；<code>--host 0.0.0.0</code> 才会暴露到局域网（会打印 LAN 地址）。</li>
 <li>仓库内示例照片已做马赛克脱敏：手写受试者编号与医院名称不可读，只保留卡片与显色。</li>
 <li>原始临床影像（389 例 / 3,403 张）属于合作中心留档资料，<strong>不随仓库分发</strong>。</li>
 </ul>
-<h2 id="_13">边界与不适用</h2>
+<h2 id="_14">边界与不适用</h2>
 <ol>
 <li><strong>通用模式是颜色匹配，不是检测化学。</strong> 参照与样品的光照/白平衡不一致时，色差会整体偏移；尽量同机同光源拍摄。</li>
 <li><strong>Flu A+B 只对该卡种训练过。</strong> 换卡种请用通用模式，或重标字标模板与读出权重。</li>
@@ -425,7 +465,7 @@ integrations/          DSH、WorkBuddy、通用 MCP 配置
 <li>[ ] v0.3：多光源/多机型的分层校准档案，报告跨设备误差上界</li>
 <li>[ ] v0.3：ONNX 小模型替代逻辑回归，保持 CPU 可跑</li>
 </ul>
-<h2 id="_14">引用</h2>
+<h2 id="_15">引用</h2>
 <pre><code class="language-bibtex">@software{gong2026readladder,
   author  = {Gong, Qixian},
   title   = {ReadLadder: colorimetric card reading under input-condition control},
@@ -435,9 +475,9 @@ integrations/          DSH、WorkBuddy、通用 MCP 配置
 }
 </code></pre>
 <p>技术报告（中文，含完整表格、置信区间、失败归因与复现步骤）：<a href="assets/report/ReadLadder-technical-report-zh.docx">docs/report/ReadLadder-technical-report-zh.docx</a>；一页纸：<a href="assets/report/ReadLadder-one-pager-zh.docx">docs/report/ReadLadder-one-pager-zh.docx</a>。</p>
-<h2 id="_15">许可</h2>
+<h2 id="_16">许可</h2>
 <p>代码以 <a href="https://github.com/gongqixian/readladder/blob/main/LICENSE">MIT</a> 许可发布。示例照片为脱敏后的临床留档影像，仅用于测试与演示，不随代码授权再分发。</p>
-<h2 id="_16">致谢</h2>
+<h2 id="_17">致谢</h2>
 <p>临床影像来自杭州市第一人民医院与湖南省儿童医院甲/乙型流感抗原试剂临床试验的留档照片（已脱敏）。感谢合作中心允许将这些影像用于方法学研究；原始数据不公开。</p>
   </article>
 </main>

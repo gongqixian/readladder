@@ -17,13 +17,16 @@
   </div>
   <div class="top-actions">
     <a class="doclink" href="readme.html">项目说明</a>
+    <a class="doclink" href="offline.html">单文件离线版</a>
+    <a class="doclink" href="https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/">备用镜像</a>
     <div class="pill"><span class="dot"></span> 本地计算 · CPU</div>
   </div>
 </header>
 
 <main>
   <section class="intro">
-    <h2>点四个角，读出甲流 / 乙流两条线</h2>
+    <h2>一张手机照片，读出甲流 / 乙流两条线</h2>
+    <p style="font-size:12px;letter-spacing:.08em;color:#6b7280;margin:-4px 0 14px">在线演示 · 纯浏览器单文件</p>
     <p>这是同一套 <b>L4 光度归一 + 80 维条带特征 + 冻结逻辑回归</b> 的浏览器实现。自动字标检测与 ECC 精修在 Python 版里完成；这里用你点的卡盒四角做透视归一，省掉终端和安装。</p>
     <div class="metrics">
       <div><b>0.852</b><span>甲流 L4 AUC</span></div>
@@ -66,11 +69,11 @@
   </section>
 
   <section class="notes">
-    <h3>这个页面和 Python 版是什么关系</h3>
+    <h3>在线演示和本地完整版是什么关系</h3>
     <div class="grid3">
-      <div><h4>一样的</h4><p>L4 光度学（形态学平场、纸白 88 分位、对数光密度）、64×16 条带剖面、冻结权重、0.35 弃权阈值、1–10 级经验映射。</p></div>
-      <div><h4>不一样的</h4><p>浏览器版用手点四角代替字标模板搜索；没有 ECC 仿射精修。因此分数不会与 Python 版逐位相同，但同一张卡的方向应当一致。</p></div>
-      <div><h4>不做的</h4><p>不训练、不联网、不保存照片；只对 Flu A+B 卡盒的显色窗口做读数和质量提示，不构成诊断。</p></div>
+      <div><h4>同一套读数</h4><p>L4 光度学（形态学平场、纸白 88 分位、对数光密度）、64×16 条带剖面、冻结权重、0.35 弃权阈值、1–10 级经验映射。同一张卡的方向与本地版一致。</p></div>
+      <div><h4>只裁掉服务端</h4><p>在线版用手点四角代替字标模板搜索，没有 ECC 仿射精修；通用比色卡、PDF 参照、批量、CLI、MCP 都在本地完整版里，不在这个纯静态页面里。</p></div>
+      <div><h4>本地完整版</h4><p>解压 Windows 包，双击 ReadLadder.exe，浏览器打开 127.0.0.1:8770。完整版多出自动字标、ECC、双上传区、PDF 参照、批量导出和 MCP 五工具。</p></div>
     </div>
   </section>
 </main>
