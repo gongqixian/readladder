@@ -2,7 +2,8 @@
 
 # ReadLadder
 
-**Zero-install browser demo:** https://gongqixian.github.io/readladder/
+**Zero-install browser demo (single file):** https://gongqixian.github.io/readladder/offline.html  
+**CDN mirror:** https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/
 
 **Colorimetric card reader — any colour card, test strip or PDF reference → integer level, ΔE and an abstention flag.**
 
@@ -12,7 +13,7 @@
 
 </div>
 
-![Platform](docs/images/ui.png)
+![Platform](docs/images/ui-final.png)
 
 ReadLadder reads phone photos of colorimetric cards and lateral-flow strips. It has two modes that share one pipeline:
 

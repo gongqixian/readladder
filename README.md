@@ -9,11 +9,13 @@
 [![MCP](https://img.shields.io/badge/MCP-5%20tools-6b4fbb)](docs/MCP.md)
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
-[**▶ 在线演示（免安装）**](https://gongqixian.github.io/readladder/) · [**项目说明镜像**](https://gongqixian.github.io/readladder/readme.html) · [平台截图](docs/images/ui.png) · [技术报告](docs/report/ReadLadder-technical-report-zh.docx)
+[**▶ 在线演示（单文件，免安装）**](https://gongqixian.github.io/readladder/offline.html) · [**备用镜像（jsDelivr）**](https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/) · [**项目说明镜像**](https://gongqixian.github.io/readladder/readme.html) · [平台截图](docs/images/ui.png) · [技术报告](docs/report/ReadLadder-technical-report-zh.docx)
 
 </div>
 
-> **先看这个**：[gongqixian.github.io/readladder](https://gongqixian.github.io/readladder/) — 浏览器里选一张示例照片，点卡盒四角，直接出甲流/乙流读数。不需要终端、不需要装 Python。下面的本地版多出自动字标、ECC、批量与 MCP。
+> **先看这个**：[gongqixian.github.io/readladder/offline.html](https://gongqixian.github.io/readladder/offline.html) — 单文件、无外部依赖；浏览器里选一张示例照片，点卡盒四角，直接出甲流/乙流读数。不需要终端、不需要装 Python。下面的本地版多出自动字标、ECC、批量与 MCP。
+>
+> **如果这个链接过一段时间打不开**：静态站点本身不会到期，通常是 github.io 在当前网络被重置。用 [jsDelivr 备用镜像](https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/)；还可以下载 [单文件离线版](https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/offline.html)（或 [Pages 版](https://gongqixian.github.io/readladder/offline.html)），保存到本地后双击打开，不需要网络。
 >
 > **GitHub 页面打不开？** github.com 在部分网络下会连接超时；README 的完整镜像在 [gongqixian.github.io/readladder/readme.html](https://gongqixian.github.io/readladder/readme.html)，内容与图片一致。
 
@@ -30,13 +32,27 @@
 
 > 这不是医疗器械，也不做诊断。它做的是"把一张照片变成可复核的读数"，并明确告诉你哪些读数不该被采信。
 
-> README 里的平台截图来自本地平台的真实运行（不是公网托管页面）；GIF 由同一批真实样例逐帧渲染，不是屏幕录制。想零安装体验，用上面的[在线演示](https://gongqixian.github.io/readladder/)；想读完整文档又打不开 GitHub，用[项目说明镜像](https://gongqixian.github.io/readladder/readme.html)。
+> README 里的平台截图全部来自本地平台的真实运行（127.0.0.1:8770），不是合成图、也不是另一套界面。在线演示是同一套 L4 光度学与冻结权重的纯浏览器单文件实现，功能边界见下表。想零安装体验，用上面的[在线演示](https://gongqixian.github.io/readladder/offline.html)；想读完整文档又打不开 GitHub，用[项目说明镜像](https://gongqixian.github.io/readladder/readme.html)。
 
 ## 30 秒看懂
 
-![同一张照片，五档输入，模型权重不变](docs/images/demo.gif)
+![本地平台真实运行：同一张照片、五档输入、五档分数](docs/images/ui-final.png)
 
-同一张 S008 现场照片，同一个冻结模型：L0 原图判为阴性，L4 光度归一后判为甲流阳性。中间四档没有换模型、没有调阈值、没有加数据。
+同一张 S008 现场照片，同一个冻结模型：L0 原图判为阴性，L4 光度归一后判为甲流阳性。中间四档没有换模型、没有调阈值、没有加数据。截图是本地平台 127.0.0.1:8770 的实际运行结果，点结果行展开 L0–L4 五档。
+
+### 本地完整版和在线演示，差在哪
+
+在线演示是**纯浏览器单文件**，没有 Python 服务端；本地完整版是**同一套内核 + 完整服务端**。两者不是两套算法，边界在功能，不在读数：
+
+| 能力 | 本地完整版（8770） | 在线演示 |
+|---|---|---|
+| 自动字标检测 + ECC 精修 | 有 | 手点卡盒四角代替 |
+| 通用比色卡 / 线条卡 / PDF / JSON 参照 | 有 | 不做 |
+| 批量、CSV、CLI、MCP 五工具 | 有 | 不做 |
+| 安装 | 解压双击 ReadLadder.exe | 打开网页 |
+| L4 光度学 + 64×16 特征 + 冻结权重 | 同一套 | 同一套 |
+
+在线页顶部也写了同一句话；它不是“另一个简化算法”，只是把服务端能力裁掉后，保留一条可零安装验证的推理链。
 
 ## 为什么值得一看
 
