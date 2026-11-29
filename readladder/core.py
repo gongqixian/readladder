@@ -12,7 +12,7 @@ import cv2
 
 from . import card, text_anchor, wm_frame, ladder
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 PKG = os.path.dirname(os.path.abspath(__file__))
 MODEL = os.path.join(PKG, "models", "readout_L4.npz")

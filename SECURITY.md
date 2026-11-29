@@ -20,19 +20,32 @@ Dockerfile 为了容器内可访问默认绑 `0.0.0.0`，这是容器网络的�
 
 ## 3. MCP 的文件访问
 
-MCP 服务器以宿主进程权限运行，`readladder_read_image` / `readladder_read_batch` 接受本地路径。这意味着：
+MCP 服务器以宿主进程权限运行。0.2.1 起，所有本地路径工具（`readladder_read_image`、`readladder_read_batch`、`readladder_colorcard`）都会先做路径解析，并且必须落在 `READLADDER_ALLOWED_ROOTS` 之内：
 
-- 只把 MCP 服务器接到你信任的宿主；
-- 不要把 `readladder` 暴露成网络 MCP；
-- 处理敏感影像时，用单独的受限账户运行，或在容器内只挂载目标目录；
-- 0.2.0 尚未内置路径白名单；如果需要，可在宿主层用只读挂载/沙箱限制。
+```powershell
+# Windows：分号分隔；不设时只允许当前工作目录与自带 samples
+set READLADDER_ALLOWED_ROOTS=D:\cases;E:\reference
+```
+
+```bash
+# macOS / Linux：冒号分隔
+export READLADDER_ALLOWED_ROOTS=/data/cases:/data/reference
+```
+
+- 路径会做 `realpath`，`..` 与符号链接逃逸都会被拒绝；
+- 批次模式里的 `pattern` 不能是绝对路径，也不能含 `..`；
+- 只读授权给具体目录，不要把整个用户主目录或磁盘根目录加进去；
+- 处理敏感影像时，仍建议用单独的受限账户运行，或在容器内只挂载目标目录；
+- 不要把 `readladder` 暴露成网络 MCP。
+
+`readladder_health` 会返回当前 `path_roots`，便于在宿主里核对授权范围。
 
 ## 4. 依赖与供应链
 
 - 运行时依赖仅 `numpy` 与 `opencv-python-headless`；PDF 参照额外需要 `PyMuPDF`。
 - Windows 包内置固定版本的 Python 运行时与上述依赖，不联网安装。
 - 发布资产附 `SHA256SUMS.txt`；下载后先校验再解压。
-- 仓库的 CI 在 Ubuntu / Windows × Python 3.11 / 3.12 上跑六个契约测试与公共基准。
+- 仓库的 CI 模板在 Ubuntu / Windows × Python 3.11 / 3.12 上跑九个测试与公共基准；本地等价入口是 `python scripts/verify_all.py`。
 
 ## 5. 报告问题
 

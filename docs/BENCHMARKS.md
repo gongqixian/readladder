@@ -105,12 +105,18 @@
 # 1) 任何人可跑：合成色卡 + 四张脱敏样例 + 权重哈希
 python -m benchmarks.run_public --json-out benchmarks/latest.json --markdown-out benchmarks/REPORT.md
 
-# 2) 六个契约测试
+# 2) 九个测试（一键）
+python scripts/verify_all.py
+
+# 或逐项运行
 python tests/test_core.py
 python tests/test_colorcard.py
+python tests/test_reference_formats.py
 python tests/test_http.py
 python tests/test_mcp.py
+python tests/test_mcp_security.py
 python tests/test_calibration.py
+python tests/test_model_parity.py
 python tests/test_benchmark.py
 ```
 

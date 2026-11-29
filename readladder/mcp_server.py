@@ -22,6 +22,61 @@ from . import colorcard as cc
 PROTOCOL = "2024-11-05"
 SERVER = {"name": "readladder", "version": __version__}
 _READER = None
+_PKG_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def _allowed_roots():
+    """Directories the MCP server may read from.
+
+    Default is deliberately narrow: the process working directory plus the
+    bundled samples.  A user who wants a clinical folder can opt in explicitly:
+
+        set READLADDER_ALLOWED_ROOTS=D:\\cases;E:\\reference
+
+    The environment variable is read on every call, so a host can set it per
+    session without restarting the server.
+    """
+    raw = os.environ.get("READLADDER_ALLOWED_ROOTS", "").strip()
+    if raw:
+        parts = [p for p in raw.split(os.pathsep) if p.strip()]
+    else:
+        parts = [os.getcwd(), os.path.join(_PKG_DIR, "samples"),
+                 os.path.join(os.path.dirname(_PKG_DIR), "samples")]
+    roots = []
+    for p in parts:
+        rp = os.path.realpath(os.path.abspath(os.path.expanduser(p.strip())))
+        if os.path.isdir(rp) and rp not in roots:
+            roots.append(rp)
+    return roots
+
+
+def _inside(path, root):
+    p = os.path.normcase(os.path.realpath(path))
+    r = os.path.normcase(os.path.realpath(root))
+    try:
+        return os.path.commonpath([p, r]) == r
+    except ValueError:  # different drives on Windows
+        return False
+
+
+def _resolve_path(value, kind="file"):
+    """Resolve a user-supplied path and confine it to the allowed roots."""
+    if value is None or str(value).strip() == "":
+        raise ValueError("empty path")
+    p = os.path.realpath(os.path.abspath(os.path.expanduser(str(value))))
+    roots = _allowed_roots()
+    if not any(_inside(p, root) for root in roots):
+        raise PermissionError(
+            "path outside READLADDER_ALLOWED_ROOTS: %s (allowed: %s)" % (p, "; ".join(roots)))
+    if kind == "file" and not os.path.isfile(p):
+        raise FileNotFoundError("not a file: %s" % p)
+    if kind == "dir" and not os.path.isdir(p):
+        raise NotADirectoryError("not a directory: %s" % p)
+    return p
+
+
+def _resolve_dir(value):
+    return _resolve_path(value, kind="dir")
 
 
 def reader():
@@ -60,12 +115,12 @@ TOOLS = [
     },
     {
         "name": "readladder_read_batch",
-        "description": "Read every image in a directory and return one verdict per file (for cohort triage).",
+        "description": "Read every image in a directory and return one verdict per file (for cohort triage). The directory must be inside READLADDER_ALLOWED_ROOTS.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "directory": {"type": "string"},
-                "pattern": {"type": "string", "description": "glob, default *.jpg|*.jpeg|*.png"},
+                "directory": {"type": "string", "description": "directory inside READLADDER_ALLOWED_ROOTS"},
+                "pattern": {"type": "string", "description": "glob inside the directory, default *.jpg|*.jpeg|*.png"},
                 "limit": {"type": "integer", "description": "default 200"},
             },
             "required": ["directory"],
@@ -81,8 +136,8 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "image_path": {"type": "string", "description": "photo of the card to read"},
-                "reference_path": {"type": "string", "description": "colour chart image / PDF / palette JSON"},
+                "image_path": {"type": "string", "description": "photo of the card to read (inside READLADDER_ALLOWED_ROOTS)"},
+                "reference_path": {"type": "string", "description": "chart image / PDF / palette JSON (inside READLADDER_ALLOWED_ROOTS)"},
                 "order": {"type": "string", "enum": ["reading", "luma"],
                           "description": "reading = printed layout order, luma = light to dark (single-column strips)"},
             },
@@ -109,7 +164,7 @@ def call_tool(name, args):
     args = args or {}
     r = reader()
     if name == "readladder_read_image":
-        path = _first(args, "image_path", "path", "file")
+        path = _resolve_path(_first(args, "image_path", "path", "file"), "file")
         res = r.read(path, include_crops=False)
         res["source"] = path
         return res
@@ -117,16 +172,17 @@ def call_tool(name, args):
         b64 = _first(args, "image_base64", "base64", "data")
         return r.read(b64, include_crops=False)
     if name == "readladder_read_batch":
-        d = _first(args, "directory", "dir", "path")
-        pats = [args.get("pattern") or "*"]
-        files = []
-        for p in pats:
-            files += glob.glob(os.path.join(d, p))
+        d = _resolve_dir(_first(args, "directory", "dir", "path"))
+        pattern = str(args.get("pattern") or "*")
+        if os.path.isabs(pattern) or any(part == ".." for part in pattern.replace("\\", "/").split("/")):
+            raise PermissionError("batch pattern must stay inside the directory: %s" % pattern)
+        files = glob.glob(os.path.join(glob.escape(d), pattern))
         files = sorted({f for f in files if f.lower().endswith((".jpg", ".jpeg", ".png"))})
         limit = int(args.get("limit") or 200)
         out = []
         for f in files[:limit]:
             try:
+                f = _resolve_path(f, "file")
                 res = r.read(f, include_crops=False)
             except Exception as exc:
                 res = {"ok": False, "reason": "exception", "message": repr(exc)}
@@ -134,8 +190,8 @@ def call_tool(name, args):
             out.append(res)
         return {"ok": True, "count": len(out), "results": out}
     if name == "readladder_colorcard":
-        path = _first(args, "image_path", "path", "file")
-        ref = _first(args, "reference_path", "reference", "ref")
+        path = _resolve_path(_first(args, "image_path", "path", "file"), "file")
+        ref = _resolve_path(_first(args, "reference_path", "reference", "ref"), "file")
         order = args.get("order") or "reading"
         pal = cc.load_reference(ref, order=order)
         if not pal.get("entries"):
@@ -147,6 +203,7 @@ def call_tool(name, args):
     if name == "readladder_health":
         return {"ok": True, "version": __version__, "model": "readout_L4.npz", "device": "cpu",
                 "modes": ["model: Flu A+B", "colorcard: reference-driven"],
+                "path_roots": _allowed_roots(),
                 "reads": getattr(r, "calls", 0)}
     raise LookupError(name)
 

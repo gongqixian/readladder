@@ -5,13 +5,13 @@
 **Colorimetric card reader — any colour card, test strip or PDF reference → integer level, ΔE00 and an abstention flag.**
 
 [![Release](https://img.shields.io/github/v/release/gongqixian/readladder?color=2f6f4e)](https://github.com/gongqixian/readladder/releases/latest)
-[![Online](https://img.shields.io/badge/online-live-2f6f4e)](https://gongqixian.github.io/readladder/?v=4)
+[![Online](https://img.shields.io/badge/online-live-2f6f4e)](https://gongqixian.github.io/readladder/?v=5)
 [![Python](https://img.shields.io/badge/python-3.9%2B-3776ab)](pyproject.toml)
 [![MCP](https://img.shields.io/badge/MCP-5%20tools-6b4fbb)](docs/MCP.md)
 [![Agent Skill](https://img.shields.io/badge/agent-skill-6b4fbb)](SKILL.md)
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
-[**▶ Online demo**](https://gongqixian.github.io/readladder/?v=4) · [**⬇ Windows bundle**](https://github.com/gongqixian/readladder/releases/latest) · [**🧩 MCP**](docs/MCP.md) · [**🧠 Agent Skill**](SKILL.md) · [**📄 Technical report**](docs/report/ReadLadder-technical-report-zh.docx)
+[**▶ Online demo**](https://gongqixian.github.io/readladder/?v=5) · [**⬇ Windows bundle**](https://github.com/gongqixian/readladder/releases/latest) · [**🧩 MCP**](docs/MCP.md) · [**🧠 Agent Skill**](SKILL.md) · [**📄 Technical report**](docs/report/ReadLadder-technical-report-zh.docx)
 
 </div>
 
@@ -24,7 +24,16 @@ ReadLadder reads phone photos of colorimetric cards and lateral-flow strips. It 
 
 Everything runs locally on CPU with numpy + OpenCV; no pretrained weights, no GPU, no upload.
 
-## 0.2.0 additions
+## 0.2.1 additions
+
+0.2.1 does not change the model. It hardens the engineering boundary: regression tests for both previously failing reference formats, a Python↔browser weight-parity test, a default MCP path allow-list, and one-command self-check.
+
+- **Reference-format regressions.** `tests/test_reference_formats.py` covers synthetic vector PDF bars and a graded line card (level count, order and geometry).
+- **Model parity.** `tests/test_model_parity.py` compares every A/B weight, bias, mean, scale and grade cut between `web/model.js` and `readout_L4.npz`.
+- **Self-check.** `python scripts/verify_all.py` runs nine tests, the public benchmark, version consistency and provenance; it exits non-zero on any drift.
+- **MCP path allow-list.** Local-path tools resolve against `READLADDER_ALLOWED_ROOTS` (default: cwd + bundled samples); `..` batch patterns are rejected.
+
+### 0.2.0 (history)
 
 - **Attribution on every result.** Each channel reports its L0/L4 scores, whether the sign flipped, the first rung that flipped, all flipping rungs and the margin gain. The UI prints `L0 negative → L2 positive`; the CLI and batch CSV carry the same fields.
 - **Retake advice.** `quality.advice` turns flags into one actionable instruction (`retake_closer`, `retake_sharper`, `retake_glare`, `retake_alignment`, `retake_card_not_found`).
@@ -36,10 +45,10 @@ Everything runs locally on CPU with numpy + OpenCV; no pretrained weights, no GP
 
 | Entry | Open / command | What it is |
 |---|---|---|
-| **Online demo** | <https://gongqixian.github.io/readladder/?v=4> | Same `readladder/ui.html` as the local platform; sample result is inlined, so it opens without a second request |
+| **Online demo** | <https://gongqixian.github.io/readladder/?v=5> | Same `readladder/ui.html` as the local platform; sample result is inlined, so it opens without a second request |
 | **Single-file offline** | <https://gongqixian.github.io/readladder/offline.html> | One HTML file; save and double-click; works without network |
 | **README mirror** | <https://gongqixian.github.io/readladder/readme.html> | Full project page when github.com is unreachable |
-| **Windows bundle** | [Release `readladder-0.2.0-win.zip`](https://github.com/gongqixian/readladder/releases/latest) | Unzip and double-click `ReadLadder.exe`; bundled Python + numpy/OpenCV/PyMuPDF; no terminal |
+| **Windows bundle** | [Release `readladder-0.2.1-win.zip`](https://github.com/gongqixian/readladder/releases/latest) | Unzip and double-click `ReadLadder.exe`; bundled Python + numpy/OpenCV/PyMuPDF; no terminal |
 | **pip / source** | `python -m pip install "readladder[pdf] @ git+https://github.com/gongqixian/readladder.git"` | CLI, HTTP, MCP; `python -m readladder serve --open` |
 | **MCP server** | `python -m readladder.mcp_server` | 5 tools: read, read_base64, batch, colorcard, health |
 | **Agent Skill** | [SKILL.md](SKILL.md) · [install_skill.ps1](scripts/install_skill.ps1) | Teaches an agent when to call, how to interpret, when to abstain |
@@ -83,7 +92,7 @@ Cross-centre transfer (zero retraining): 0.920 AUC on the 173 held-out subjects 
 python -m readladder mcp
 ```
 
-Tools: `readladder_read_image`, `readladder_read_image_base64`, `readladder_read_batch`, `readladder_colorcard`, `readladder_health`. Register with any stdio MCP host; see [docs/MCP.md](docs/MCP.md). The agent skill lives in [SKILL.md](SKILL.md), and the WorkBuddy/CodeBuddy plugin in [integrations/workbuddy](integrations/workbuddy).
+Tools: `readladder_read_image`, `readladder_read_image_base64`, `readladder_read_batch`, `readladder_colorcard`, `readladder_health`. Register with any stdio MCP host; see [docs/MCP.md](docs/MCP.md). By default the server only reads the process working directory and bundled samples; set `READLADDER_ALLOWED_ROOTS` to opt in to another folder. The agent skill lives in [SKILL.md](SKILL.md), and the WorkBuddy/CodeBuddy plugin in [integrations/workbuddy](integrations/workbuddy).
 
 ## Limitations
 
@@ -100,7 +109,7 @@ Tools: `readladder_read_image`, `readladder_read_image_base64`, `readladder_read
   author  = {Gong, Qixian},
   title   = {ReadLadder: colorimetric card reading under input-condition control},
   year    = {2026},
-  version = {0.2.0},
+  version = {0.2.1},
   url     = {https://github.com/gongqixian/readladder}
 }
 ```

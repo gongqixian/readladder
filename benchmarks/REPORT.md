@@ -1,7 +1,7 @@
 # Public benchmark report
 
-- Version: `0.2.0`
-- Generated: 2026-11-29T15:35:26+08:00
+- Version: `0.2.1`
+- Generated: 2026-11-29T17:14:37+08:00
 - Result: **5/5 checks passed**
 
 | Check | Result | Detail |

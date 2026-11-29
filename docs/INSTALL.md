@@ -6,7 +6,7 @@ ReadLadder 只依赖 Python 标准库 + numpy + OpenCV，全程 CPU。Python 3.9
 
 ### 1.1 Windows 一键版（不需要装 Python）
 
-1. 打开 [Releases](https://github.com/gongqixian/readladder/releases/latest)，下载 `readladder-0.2.0-win.zip`。
+1. 打开 [Releases](https://github.com/gongqixian/readladder/releases/latest)，下载 `readladder-0.2.1-win.zip`。
 2. 解压到任意目录（路径不要带空格以外的特殊字符）。
 3. 双击根目录的 `ReadLadder.exe`。
    - 原生 Windows 程序，不弹终端窗口；
@@ -54,7 +54,7 @@ python -m readladder serve --open       # 启动后自动开浏览器
 启动成功时终端只打印一行：
 
 ```text
-ReadLadder 0.2.0 serving on http://127.0.0.1:8770
+ReadLadder 0.2.1 serving on http://127.0.0.1:8770
 ```
 
 浏览器打开后，右上角显示 `服务正常` 即表示模型与参照存储都已就绪；`GET /api/health` 可脚本化探活。

@@ -14,15 +14,24 @@ python -m readladder serve --open
 ## 2. 提交前必须跑
 
 ```bash
+python scripts/verify_all.py
+```
+
+它会依次跑九个契约测试、公共基准、版本一致性与权重 provenance；任何一步失败都非零退出。也可以逐个跑：
+
+```bash
 python tests/test_core.py
 python tests/test_colorcard.py
+python tests/test_reference_formats.py
 python tests/test_http.py
 python tests/test_mcp.py
+python tests/test_mcp_security.py
 python tests/test_calibration.py
+python tests/test_model_parity.py
 python tests/test_benchmark.py
 ```
 
-六个脚本都应以 0 退出。公共基准也可以单独跑：
+公共基准也可以单独跑：
 
 ```bash
 python -m benchmarks.run_public --json-out benchmarks/latest.json --markdown-out benchmarks/REPORT.md
@@ -34,12 +43,13 @@ python -m benchmarks.run_public --json-out benchmarks/latest.json --markdown-out
 - **不要用临床照片做测试**。仓库只接受脱敏样例或合成数据；提交前检查文件名、水印、EXIF。
 - **改输出字段要同步三处**：`core.py` 的 JSON、`ui.html` 的表格/CSV、`cli.py` 的 CSV 表头。字段名保持一致，错误行也要补齐列数。
 - **新增依赖要说明理由**。运行时依赖保持 numpy + OpenCV；PDF 支持是可选依赖。
+- **本地路径必须过 MCP 白名单**。新增读文件工具时调用 `mcp_server._resolve_path`，不要直接 `open(user_input)`。
 - **中文路径**：读写图片用 `readladder.card.imread_u/imwrite_u`，不要直接 `cv2.imread/imwrite`。
 - **表格/文档里的数字必须能指回 JSON 或报告**；不要写“看起来合理”的估计值。
 
 ## 4. PR 检查清单
 
-- [ ] 六个测试全过；公共基准 5/5。
+- [ ] `python scripts/verify_all.py` 全过（九个测试 + 公共基准 5/5 + 版本/provenance）。
 - [ ] 新增/修改的行为有测试或基准覆盖。
 - [ ] 没有提交临床原图、受试者编号、医院名、本机绝对路径。
 - [ ] README / docs / CHANGELOG 至少有一处同步。
@@ -48,7 +58,7 @@ python -m benchmarks.run_public --json-out benchmarks/latest.json --markdown-out
 
 ## 5. 报告问题
 
-用 issue 模板提供：版本、命令、期望、实际、最小复现。不要贴临床影像；需要时用 `samples/` 的样例或自行脱敏。
+用 issue 模板提供：版本、命令、期望、实际、最小复现。不要贴临床影像；需要时用 `samples/` 的样例或自行脱敏。安全边界相关的问题请同时看 [SECURITY.md](SECURITY.md)。
 
 ## 6. 许可
 

@@ -64,9 +64,9 @@ python -m readladder mcp
  "isError":false}
 ```
 
-`text` 里是 JSON 字符串，字段与 HTTP API 一致（见 [USAGE](USAGE.md)）。除 `verdict / quality / scores_by_rung` 外，0.2.0 还返回 `attribution`（L0/L4 分数、首次翻转档位、margin 增益）与 `provenance`（权重 SHA-256、版本、阈值）；agent 可以用 `attribution.first_flip` 直接解释“为什么这张卡翻阳”。`isError=true` 时 `text` 含 `reason` 与 `message`。
+`text` 里是 JSON 字符串，字段与 HTTP API 一致（见 [USAGE](USAGE.md)）。除 `verdict / quality / scores_by_rung` 外，0.2.0 起还返回 `attribution`（L0/L4 分数、首次翻转档位、margin 增益）与 `provenance`（权重 SHA-256、版本、阈值）；agent 可以用 `attribution.first_flip` 直接解释“为什么这张卡翻阳”。`isError=true` 时 `text` 含 `reason` 与 `message`。
 
-> 文件访问边界：MCP server 以宿主权限读取本地路径。只接入可信宿主，不要把 server 暴露到网络；处理敏感影像时用受限账户或容器只读挂载。详见 [SECURITY](../SECURITY.md)。
+> 文件访问边界：0.2.1 起，本地路径必须落在 `READLADDER_ALLOWED_ROOTS` 内；默认只有当前工作目录与自带 `samples/`。未授权路径会返回 `PermissionError`，批次 `pattern` 含 `..` 也会被拒绝。详见 [SECURITY](../SECURITY.md)。
 
 ## 4. 宿主注册
 
@@ -110,7 +110,9 @@ powershell -ExecutionPolicy Bypass -File scripts\install_skill.ps1
 
 ## 5. 安全与边界
 
-- **本地执行**：MCP server 以宿主进程权限读文件；只把 `image_path` 指向你愿意让 agent 读的目录。
+- **本地执行 + 路径白名单**：`readladder_read_image` / `readladder_read_batch` / `readladder_colorcard` 都先解析 `realpath`，再检查是否在 `READLADDER_ALLOWED_ROOTS` 内；未设置时只允许当前工作目录与自带 `samples/`。
+- **显式授权**：Windows 用 `set READLADDER_ALLOWED_ROOTS=D:\cases;E:\reference`；macOS/Linux 用冒号分隔。不要把整个用户主目录或磁盘根目录加进去。
+- **健康检查**：`readladder_health` 返回 `path_roots`，可在宿主里核对当前授权范围。
 - **不做网络请求**：不下载权重、不上传图片。
 - **不做临床结论**：返回的是等级与色差，不是诊断；`abstain=true` 必须走人工。
 - **大图限制**：单张解码后超过约 4000 万像素会先缩小到长边 2600；批量默认 200 张。

@@ -26,6 +26,8 @@ readladder_colorcard {"image_path": "D:\\photos\\strip.jpg", "reference_path": "
 - `reference_path` 支持 jpg / png / PDF（默认第 1 页）/ 之前存下的色阶 JSON。
 - `order`：`reading` = 按版面左→右、上→下（印刷分级卡）；`luma` = 按明度由浅到深（单列试纸）。不确定就用 `reading`，色阶条显示顺序不对再换。
 - 参数别名：`image_path` 也可写 `path` / `file`；`reference_path` 也可写 `reference` / `ref`。
+- **路径限制**：MCP 只读 `READLADDER_ALLOWED_ROOTS` 内的文件；未设置时只允许当前工作目录与自带 `samples/`。用户给了外部目录时，先让用户设置该环境变量，不要尝试用 `..` 绕过。
+- 目录批量时 `pattern` 只能是目录内的相对 glob，不能是绝对路径或含 `..`。
 
 命令行等价：
 
@@ -74,5 +76,7 @@ readladder_read_image {"image_path": "D:\\photos\\S008.jpg"}
 ## 自检
 
 ```powershell
-python tests/test_core.py && python tests/test_mcp.py && python tests/test_http.py && python tests/test_colorcard.py && python tests/test_calibration.py && python tests/test_benchmark.py
+python scripts/verify_all.py
 ```
+
+它会跑九个契约测试、公共基准、版本一致性与权重 provenance；任何一项失败都会非零退出。

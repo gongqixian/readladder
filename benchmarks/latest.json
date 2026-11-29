@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "version": "0.2.0",
-  "generated_at": "2026-11-29T15:35:26+08:00",
+  "version": "0.2.1",
+  "generated_at": "2026-11-29T17:14:37+08:00",
   "checks": [
     {
       "name": "reference.patches",

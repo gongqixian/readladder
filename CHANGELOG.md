@@ -4,6 +4,35 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] — 2026-11-29
+
+### Added
+
+- **Reference-format regression tests.** Synthetic vector PDF bars and a
+  graded line card now cover the two formats that used to fail with
+  `reference load failed`; the tests assert level count, order and geometry.
+- **Python ↔ browser model parity test.** Parses `web/model.js` and compares
+  all 80-dimensional A/B weights, biases, means, scales and grade cuts against
+  `readladder/models/readout_L4.npz`; the browser demo can no longer drift from
+  the local platform silently.
+- **`scripts/verify_all.py`**: one command runs nine tests, Python/JS syntax
+  checks, generated-page version consistency (index / adapter / README mirror /
+  sample result), the public benchmark, metadata consistency (core / pyproject /
+  CITATION / UI / CHANGELOG / README) and model provenance.
+
+### Changed
+
+- **MCP file access is confined by default.** `readladder_read_image`,
+  `readladder_read_batch` and `readladder_colorcard` now resolve paths against
+  `READLADDER_ALLOWED_ROOTS`. If unset, only the process working directory and
+  bundled samples are readable; batch patterns containing `..` are rejected.
+  Set the variable to a semicolon-separated list (Windows) or colon-separated
+  list (POSIX) to opt in to a clinical folder.
+- README and `docs/ENTRYPOINTS.md` now show the 0.2.1 filenames and the
+  security model.
+- The `dev` extra now includes Pillow, because the colour-card tests build
+  synthetic images; `.[pdf,dev]` is the documented test install.
+
 ## [0.2.0] — 2026-11-29
 
 ### Added

@@ -97,7 +97,7 @@ python -m readladder mcp
 ### `GET /api/health`
 
 ```json
-{"status":"ok","version":"0.2.0","model":"readout_L4.npz","device":"cpu",
+{"status":"ok","version":"0.2.1","model":"readout_L4.npz","device":"cpu",
  "reads":3,"errors":0,"uptime_s":42,"modes":["model","colorcard"],"references":1}
 ```
 
@@ -122,7 +122,7 @@ python -m readladder mcp
 专用模式返回：
 
 ```json
-{"ok":true,"version":"0.2.0","ms":3174,
+{"ok":true,"version":"0.2.1","ms":3174,
  "summary":"甲流阳性 9 级 · 乙流阴性 1 级",
  "verdict":{"A":{"grade":9,"grade_range":[8,10],"grade_accuracy":0.83,"score":2.77,
                      "probability":0.94,"positive":true,"abstain":false},
@@ -134,7 +134,7 @@ python -m readladder mcp
                        "effect":"recovered","first_flip":"L2","flip_rungs":["L2"],"margin_gain":7.516},
                 "B":{"l0_score":-4.446,"l4_score":-1.936,"l0_positive":false,"l4_positive":false,
                        "effect":"stable","first_flip":null,"flip_rungs":[],"margin_gain":2.51}},
- "provenance":{"model":"readout_L4.npz","model_sha256":"367adf...ac36","version":"0.2.0",
+ "provenance":{"model":"readout_L4.npz","model_sha256":"367adf...ac36","version":"0.2.1",
                  "thresholds":{"abstain_margin":0.35,"mark_min":0.55,"ecc_min":0.2}},
  "notes":[],
  "scores_by_rung":{"L0":{"A":-4.75,"B":-4.45},"L4":{"A":2.77,"B":-1.94}},

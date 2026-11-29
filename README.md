@@ -5,13 +5,13 @@
 **手机拍一张色卡 / 试纸 + 一张参照，读出整数等级、CIEDE2000 色差与弃权建议。**
 
 [![Release](https://img.shields.io/github/v/release/gongqixian/readladder?color=2f6f4e)](https://github.com/gongqixian/readladder/releases/latest)
-[![Online](https://img.shields.io/badge/online-live-2f6f4e)](https://gongqixian.github.io/readladder/?v=4)
+[![Online](https://img.shields.io/badge/online-live-2f6f4e)](https://gongqixian.github.io/readladder/?v=5)
 [![Python](https://img.shields.io/badge/python-3.9%2B-3776ab)](pyproject.toml)
 [![MCP](https://img.shields.io/badge/MCP-5%20tools-6b4fbb)](docs/MCP.md)
 [![Agent Skill](https://img.shields.io/badge/agent-skill-6b4fbb)](SKILL.md)
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
-[**▶ 在线体验**](https://gongqixian.github.io/readladder/?v=4) · [**⬇ Windows 一键包**](https://github.com/gongqixian/readladder/releases/latest) · [**🧩 MCP 插件**](docs/MCP.md) · [**🧠 Agent Skill**](SKILL.md) · [**📄 技术报告**](docs/report/ReadLadder-technical-report-zh.docx)
+[**▶ 在线体验**](https://gongqixian.github.io/readladder/?v=5) · [**⬇ Windows 一键包**](https://github.com/gongqixian/readladder/releases/latest) · [**🧩 MCP 插件**](docs/MCP.md) · [**🧠 Agent Skill**](SKILL.md) · [**📄 技术报告**](docs/report/ReadLadder-technical-report-zh.docx)
 
 </div>
 
@@ -37,7 +37,7 @@
 
 | 入口 | 打开 | 是什么 |
 |---|---|---|
-| **在线演示（推荐先看）** | [gongqixian.github.io/readladder/?v=4](https://gongqixian.github.io/readladder/?v=4) | 与本地平台共用同一份 `readladder/ui.html`；示例数据已内联，点「用示例照片试一下」即出结果 |
+| **在线演示（推荐先看）** | [gongqixian.github.io/readladder/?v=5](https://gongqixian.github.io/readladder/?v=5) | 与本地平台共用同一份 `readladder/ui.html`；示例数据已内联，点「用示例照片试一下」即出结果 |
 | **单文件离线版** | [offline.html](https://gongqixian.github.io/readladder/offline.html) | 一个 HTML，保存后双击；现场/无网也能用 |
 | **README 镜像** | [readme.html](https://gongqixian.github.io/readladder/readme.html) | GitHub 打不开时的完整项目说明 |
 | **备用镜像** | [cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages](https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/) | github.io 被网络重置时的静态站备份 |
@@ -46,9 +46,9 @@
 
 | 入口 | 打开 / 命令 | 说明 |
 |---|---|---|
-| **Windows 完整版** | [Release: `readladder-0.2.0-win.zip`](https://github.com/gongqixian/readladder/releases/latest) | 解压后双击 `ReadLadder\ReadLadder.exe`；内置 Python、numpy/OpenCV、PyMuPDF；无终端、无需联网 |
+| **Windows 完整版** | [Release: `readladder-0.2.1-win.zip`](https://github.com/gongqixian/readladder/releases/latest) | 解压后双击 `ReadLadder\ReadLadder.exe`；内置 Python、numpy/OpenCV、PyMuPDF；无终端、无需联网 |
 | **pip（macOS / Linux）** | `python -m pip install "readladder[pdf] @ git+https://github.com/gongqixian/readladder.git"` | 已有 Python 的环境；获得 CLI、HTTP、MCP |
-| **源码开发** | `git clone …` + `pip install -e ".[pdf,dev]"` | 可跑六个契约测试与公共基准、改 README/UI/模型 |
+| **源码开发** | `git clone …` + `pip install -e ".[pdf,dev]"` | 可跑九个契约测试与公共基准、改 README/UI/模型 |
 | **本地平台** | [http://127.0.0.1:8770](http://127.0.0.1:8770) | `python -m readladder serve --open`；比在线版多自动字标、ECC、PDF 参照、批量 |
 
 ### 接进 Agent（MCP / Skill / 插件）
@@ -74,7 +74,7 @@
 | 技术报告（7 章 / 13 表 / 2 图） | [ReadLadder-technical-report-zh.docx](docs/report/ReadLadder-technical-report-zh.docx) |
 | 一页纸摘要 | [ReadLadder-one-pager-zh.docx](docs/report/ReadLadder-one-pager-zh.docx) |
 | 变更记录 | [CHANGELOG.md](CHANGELOG.md) |
-| 发布包与 sha256 | [Release v0.2.0](https://github.com/gongqixian/readladder/releases/tag/v0.2.0) · [SHA256SUMS.txt](https://github.com/gongqixian/readladder/releases/download/v0.2.0/SHA256SUMS.txt) |
+| 发布包与 sha256 | [Release v0.2.1](https://github.com/gongqixian/readladder/releases/tag/v0.2.1) · [SHA256SUMS.txt](https://github.com/gongqixian/readladder/releases/download/v0.2.1/SHA256SUMS.txt) |
 
 ## 这是什么
 
@@ -87,7 +87,18 @@
 
 > 这不是医疗器械，也不做诊断。它做的是“把一张照片变成可复核的读数”，并明确告诉你哪些读数不该被采信。
 
-## 0.2.0 新增了什么
+## 0.2.1 新增了什么
+
+0.2.1 不改变模型，只把工程边界补齐：**参照格式有回归测试、浏览器与 Python 有权重一致性测试、MCP 有路径白名单、版本与发布有一键自检**。自检同时覆盖 Python/JS 语法与三份生成页面的版本一致性。
+
+| 新增 | 落点 | 现在是什么样 |
+|---|---|---|
+| **参照格式回归** | `tests/test_reference_formats.py` | 合成矢量 PDF 10 条 + 线条卡 10 级，覆盖两个曾经“参照载入失败”的格式 |
+| **Python ↔ 浏览器权重一致性** | `tests/test_model_parity.py` | 逐项比对 80 维 A/B 权重、bias、mu、sd 与 7 个等级切点；线上示例不会悄悄漂移 |
+| **一键自检** | `scripts/verify_all.py` | 九个测试 + 公共基准 + 语法检查 + 生成物版本一致性 + 权重 provenance；失败即非零退出 |
+| **MCP 路径白名单** | `readladder/mcp_server.py` | 默认只读工作目录与自带 samples；`READLADDER_ALLOWED_ROOTS` 显式授权，`..` 批次模式直接拒绝 |
+
+## 0.2.0 新增了什么（历史）
 
 0.1.1 把能力装进了四个入口；0.2.0 让每个读数**可审计、可重标定、可回归**：
 
@@ -129,7 +140,7 @@
 
 **Windows（下载即用，无终端）**
 
-1. 到 [Releases](https://github.com/gongqixian/readladder/releases/latest) 下载 `readladder-0.2.0-win.zip`，解压到任意目录。
+1. 到 [Releases](https://github.com/gongqixian/readladder/releases/latest) 下载 `readladder-0.2.1-win.zip`，解压到任意目录。
 2. 双击 `ReadLadder\ReadLadder.exe`。压缩包内已含 Python 运行时与 numpy/OpenCV/PyMuPDF，不需要另装 Python、不联网；双击后不会弹出终端窗口，浏览器会自动打开。若系统拦截 exe，可改双击 `ReadLadder\scripts\start_platform.vbs`。
 3. 浏览器自动打开 [http://127.0.0.1:8770](http://127.0.0.1:8770)。已在运行则只开浏览器，不会重复起服务。
 
@@ -313,15 +324,24 @@ Windows 一键包用包内 Python（`command` 换成 `C:\\path\\to\\ReadLadder\\
 ### 复现
 
 ```bash
+python scripts/verify_all.py     # 九个测试 + 基准 + 语法 + 版本 + provenance
+```
+
+也可以逐个跑：
+
+```bash
 python tests/test_core.py        # 四个内置样例与冻结权重一致
 python tests/test_colorcard.py   # 10 级色阶、第 7 级命中、JSON 往返、HTTP 双上传
+python tests/test_reference_formats.py # PDF 矢量色条 + 线条卡
 python tests/test_http.py        # 起服务、health、/api/read
 python tests/test_mcp.py         # MCP 握手、5 工具、colorcard 调用
+python tests/test_mcp_security.py # 路径白名单与 ../ 拒绝
 python tests/test_calibration.py # 目标特异度阈值、分组重标定
+python tests/test_model_parity.py # web/model.js 与 npz 一致
 python tests/test_benchmark.py   # 公共基准 5/5
 ```
 
-六个契约测试可直接运行；源码包附带 `.github/workflows/ci.yml` 模板（Ubuntu + Windows × Python 3.11/3.12）。公共基准是回归护栏，不是临床性能证明：
+九个契约测试可直接运行；源码包附带 `.github/workflows/ci.yml` 模板（Ubuntu + Windows × Python 3.11/3.12）。公共基准是回归护栏，不是临床性能证明：
 
 ```bash
 python -m benchmarks.run_public --json-out benchmarks/latest.json --markdown-out benchmarks/REPORT.md
@@ -357,14 +377,14 @@ readladder/            包本体（内核、服务、CLI、MCP）
   models/              冻结权重与整数等级映射
   assets/              字标模板、规范帧中位数
 samples/               4 张已脱敏示例照片
-tests/                 6 个契约测试
+tests/                 9 个契约测试
 benchmarks/            公共回归基准（合成数据 + 四例 + 权重哈希）
 scripts/               无终端启动器、快捷方式、技能安装
 docs/                  安装 / 使用 / MCP / 基准 / 架构 / FAQ / 入口索引 / 技术报告
 MODEL_CARD.md          权重、训练数据、指标、适用边界
 DATA.md                389 例 / 3,403 张的构成与可复现边界
 SECURITY.md            本地优先、Docker 暴露风险、MCP 文件访问
-CONTRIBUTING.md        六个测试、基准与提交检查清单
+CONTRIBUTING.md        九个测试、基准与提交检查清单
 web/                   在线页、单文件离线版、README 镜像与静态资源
 integrations/          DSH、WorkBuddy、通用 MCP 配置
 ```
@@ -415,7 +435,7 @@ integrations/          DSH、WorkBuddy、通用 MCP 配置
   author  = {Gong, Qixian},
   title   = {ReadLadder: colorimetric card reading under input-condition control},
   year    = {2026},
-  version = {0.2.0},
+  version = {0.2.1},
   url     = {https://github.com/gongqixian/readladder}
 }
 ```

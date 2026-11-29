@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "readladder"
-version = "0.2.0"
+version = "0.2.1"
 description = "Colorimetric card reader: match any colour card, POCT strip or PDF reference to an ordinal scale; plus a validated Flu A+B lateral-flow model"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -31,7 +31,7 @@ dependencies = [
 
 [project.optional-dependencies]
 pdf = ["PyMuPDF>=1.24"]
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "Pillow>=10"]
 
 [project.urls]
 Homepage = "https://github.com/gongqixian/readladder"

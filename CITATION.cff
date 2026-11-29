@@ -12,7 +12,7 @@ authors:
     given-names: "Qixian"
     affiliation: "Zhejiang University"
 date-released: "2026-11-29"
-version: "0.2.0"
+version: "0.2.1"
 license: MIT
 repository-code: "https://github.com/gongqixian/readladder"
 keywords:

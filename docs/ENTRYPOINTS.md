@@ -1,12 +1,12 @@
 # 全部入口索引
 
-ReadLadder 0.2.0 的入口分四层：**直接体验 → 装到本机 → 接进 Agent → 文档与发布**。这一页把每个入口对应的文件、打开方式与验证方法放在一起，README 只保留一屏摘要。
+ReadLadder 0.2.1 的入口分四层：**直接体验 → 装到本机 → 接进 Agent → 文档与发布**。这一页把每个入口对应的文件、打开方式与验证方法放在一起，README 只保留一屏摘要。
 
 ## 0. 一页看懂
 
 | 层 | 入口 | 适合谁 | 需要什么 |
 |---|---|---|---|
-| 直接体验 | [在线演示](https://gongqixian.github.io/readladder/?v=4) | 第一次看项目的人 | 浏览器 |
+| 直接体验 | [在线演示](https://gongqixian.github.io/readladder/?v=5) | 第一次看项目的人 | 浏览器 |
 | 直接体验 | [单文件离线版](https://gongqixian.github.io/readladder/offline.html) | 现场 / 无网演示 | 一个 HTML |
 | 装到本机 | [Windows 一键包](https://github.com/gongqixian/readladder/releases/latest) | 想用完整能力、不想装 Python | 解压 + 双击 |
 | 装到本机 | [pip / 源码](#2-装到本机) | 开发者、要改代码 | Python 3.9+ |
@@ -20,7 +20,7 @@ ReadLadder 0.2.0 的入口分四层：**直接体验 → 装到本机 → 接进
 
 ### 1.1 在线演示
 
-**打开**：<https://gongqixian.github.io/readladder/?v=4>
+**打开**：<https://gongqixian.github.io/readladder/?v=5>
 
 - 与本地平台**共用同一份** [`readladder/ui.html`](../readladder/ui.html)：双 tab、上传区、参照色阶、结果表、五档详情、CSV 都一样。
 - 在线适配层在 [`web/online_adapter.js`](../web/online_adapter.js)：把 `/api/read`、`/api/reference` 换成浏览器内计算，不改 UI。
@@ -49,8 +49,8 @@ ReadLadder 0.2.0 的入口分四层：**直接体验 → 装到本机 → 接进
 
 ### 2.1 Windows 一键包（推荐给非开发者）
 
-1. 打开 [Release v0.2.0](https://github.com/gongqixian/readladder/releases/tag/v0.2.0)。
-2. 下载 `readladder-0.2.0-win.zip`（约 70 MB）。
+1. 打开 [Release v0.2.1](https://github.com/gongqixian/readladder/releases/tag/v0.2.1)。
+2. 下载 `readladder-0.2.1-win.zip`（约 70 MB）。
 3. 解压到任意目录，得到：
 
 ```
@@ -67,7 +67,7 @@ ReadLadder/
 4. 双击 `ReadLadder.exe`。它会启动 `pythonw scripts/start_platform.py 8770`，探测端口，然后打开 `http://127.0.0.1:8770`；全程无终端窗口。
 5. 若 SmartScreen 拦截：更多信息 → 仍要运行；若 exe 被安全软件拦截，可双击 `scripts\start_platform.vbs`（同样不弹黑框）。
 
-**校验下载**：Release 页的 `SHA256SUMS.txt` 含 Windows 包与源码包的 sha256；PowerShell 可用 `Get-FileHash .\readladder-0.2.0-win.zip -Algorithm SHA256` 对照。
+**校验下载**：Release 页的 `SHA256SUMS.txt` 含 Windows 包与源码包的 sha256；PowerShell 可用 `Get-FileHash .\readladder-0.2.1-win.zip -Algorithm SHA256` 对照。
 
 ### 2.2 pip（macOS / Linux / 已有 Python）
 
@@ -95,14 +95,13 @@ python -m pip install -e ".[pdf,dev]"
 python -m readladder serve --open
 ```
 
-四个契约测试（不依赖 GPU / 外部权重）：
+九个测试一键运行（不依赖 GPU / 外部权重）：
 
 ```bash
-python tests/test_core.py
-python tests/test_mcp.py
-python tests/test_http.py
-python tests/test_colorcard.py
+python scripts/verify_all.py
 ```
+
+它依次跑核心判读、通用色卡、参照格式回归、HTTP、MCP、MCP 路径边界、阈值重标定、Python↔浏览器权重一致性、公共基准，并检查版本号与文档是否一致。
 
 ### 2.4 本地平台的边界
 
@@ -202,11 +201,11 @@ codebuddy plugin validate readladder
 | [MODEL_CARD.md](../MODEL_CARD.md) | 权重、训练数据、指标、适用边界、伦理 |
 | [DATA.md](../DATA.md) | 389 例 / 3,403 张的构成、哪些能复现、哪些不能 |
 | [SECURITY.md](../SECURITY.md) | 本地优先、Docker 暴露风险、MCP 文件访问边界 |
-| [CONTRIBUTING.md](../CONTRIBUTING.md) | 六个测试、基准、提交检查清单 |
+| [CONTRIBUTING.md](../CONTRIBUTING.md) | 九个测试、基准、提交检查清单 |
 | [benchmarks/REPORT.md](../benchmarks/REPORT.md) | 公共基准最近一次 5/5 结果 |
 | [技术报告](report/ReadLadder-technical-report-zh.docx) | 7 章 / 13 表 / 2 图，含完整实验与失败归因 |
 | [一页纸](report/ReadLadder-one-pager-zh.docx) | 一句话 + 五档表 + 四个数字 + 三条边界 |
-| [CHANGELOG](../CHANGELOG.md) | 0.1.0 → 0.2.0 的变更 |
+| [CHANGELOG](../CHANGELOG.md) | 0.1.0 → 0.2.1 的变更 |
 
 ## 5. 仓库文件对照
 
@@ -235,13 +234,8 @@ codebuddy plugin validate readladder
 # 1) 本地服务起来了吗
 curl http://127.0.0.1:8770/api/health
 
-# 2) 六个契约测试 + 公共基准
-python tests/test_core.py
-python tests/test_colorcard.py
-python tests/test_http.py
-python tests/test_mcp.py
-python tests/test_calibration.py
-python tests/test_benchmark.py
+# 2) 九个测试 + 公共基准（verify_all 已包含基准）
+python scripts/verify_all.py
 
 # 3) CLI 读一张样例
 python -m readladder read samples/sample_01.jpg --json
@@ -250,12 +244,12 @@ python -m readladder read samples/sample_01.jpg --json
 python tests/test_mcp.py
 ```
 
-期望：`sample_01` 返回甲流阳性（约 9 级）、乙流阴性（1 级）；`/api/health` 返回 `status: ok` 与版本 `0.2.0`。
+期望：`sample_01` 返回甲流阳性（约 9 级）、乙流阴性（1 级）；`/api/health` 返回 `status: ok` 与版本 `0.2.1`。
 
 ## 7. 版本与发布
 
-- 版本：`0.2.0`（2026-11）。
-- Windows 包：`readladder-0.2.0-win.zip`，内置 Python 运行时与 PyMuPDF；解压即可用。
-- 源码包：`readladder-0.2.0.zip`，不含内置 Python；用 pip 安装依赖。
+- 版本：`0.2.1`（2026-11）。
+- Windows 包：`readladder-0.2.1-win.zip`，内置 Python 运行时与 PyMuPDF；解压即可用。
+- 源码包：`readladder-0.2.1.zip`，不含内置 Python；用 pip 安装依赖。
 - 校验：Release 的 `SHA256SUMS.txt`。
 - 许可：MIT；示例照片仅用于测试，原始临床影像不随仓库分发。
