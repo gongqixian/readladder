@@ -20,14 +20,16 @@
 > **只想看这个项目解决了什么**：同一张现场照片、同一个冻结模型，只改输入处理，甲流阳性判读 AUC 从 **0.679 升到 0.852**、准确率从 **0.650 升到 0.917**；把权重原样搬到另一家医院，排序还在（AUC 0.710），但阈值全废（灵敏度 0.222）。这类结论在只报一个总分的评测里看不到。
 >
 > **GitHub 页面打不开？** github.com 在部分网络下会连接超时；完整 README 镜像在 [gongqixian.github.io/readladder/readme.html](https://gongqixian.github.io/readladder/readme.html)，内容与图片一致。
+>
+> **公网永久入口**：[gongqixian.github.io/readladder/?v=5](https://gongqixian.github.io/readladder/?v=5)。GitHub Pages 静态托管，不随本机休眠/关机；`127.0.0.1:8770` 只是本机完整版。
 
 ---
 
 ## 30 秒看懂
 
-<img src="docs/images/demo.gif" width="1200" alt="本地平台真实运行：同一张照片、五档输入、五档分数">
+<img src="docs/images/demo.gif" width="1200" alt="本机完整版真实运行：同一张照片、五档输入、五档分数">
 
-同一张 S008 现场照片，同一个冻结模型：L0 原图判为阴性，L4 光度归一后判为甲流阳性。中间四档没有换模型、没有调阈值、没有加数据。GIF 由本地平台 127.0.0.1:8770 的真实运行画面逐帧合成，点结果行可展开 L0–L4 五档。
+同一张 S008 现场照片，同一个冻结模型：L0 原图判为阴性，L4 光度归一后判为甲流阳性。中间四档没有换模型、没有调阈值、没有加数据。GIF 由本机完整版的真实运行画面逐帧合成，点结果行可展开 L0–L4 五档。
 
 ## 全部入口（一屏找齐）
 
@@ -37,7 +39,7 @@
 
 | 入口 | 打开 | 是什么 |
 |---|---|---|
-| **在线演示（推荐先看）** | [gongqixian.github.io/readladder/?v=5](https://gongqixian.github.io/readladder/?v=5) | 与本地平台共用同一份 `readladder/ui.html`；示例数据已内联，点「用示例照片试一下」即出结果 |
+| **公网永久入口（推荐先看）** | [gongqixian.github.io/readladder/?v=5](https://gongqixian.github.io/readladder/?v=5) | GitHub Pages 静态托管，不随本机状态；与本机完整版共用同一份 UI；示例数据已内联，点「用示例照片试一下」即出结果 |
 | **单文件离线版** | [offline.html](https://gongqixian.github.io/readladder/offline.html) | 一个 HTML，保存后双击；现场/无网也能用 |
 | **README 镜像** | [readme.html](https://gongqixian.github.io/readladder/readme.html) | GitHub 打不开时的完整项目说明 |
 | **备用镜像** | [cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages](https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/) | github.io 被网络重置时的静态站备份 |
@@ -49,7 +51,7 @@
 | **Windows 完整版** | [Release: `readladder-0.2.1-win.zip`](https://github.com/gongqixian/readladder/releases/latest) | 解压后双击 `ReadLadder\ReadLadder.exe`；内置 Python、numpy/OpenCV、PyMuPDF；无终端、无需联网 |
 | **pip（macOS / Linux）** | `python -m pip install "readladder[pdf] @ git+https://github.com/gongqixian/readladder.git"` | 已有 Python 的环境；获得 CLI、HTTP、MCP |
 | **源码开发** | `git clone …` + `pip install -e ".[pdf,dev]"` | 可跑九个契约测试与公共基准、改 README/UI/模型 |
-| **本地平台** | [http://127.0.0.1:8770](http://127.0.0.1:8770) | `python -m readladder serve --open`；比在线版多自动字标、ECC、PDF 参照、批量 |
+| **本地完整版（需开机）** | [http://127.0.0.1:8770](http://127.0.0.1:8770) | 仅本机运行时可访问，休眠/关机后断；比在线版多自动字标、ECC、PDF 参照、批量 |
 
 ### 接进 Agent（MCP / Skill / 插件）
 
@@ -120,7 +122,7 @@
 |---|---|---|
 | **在线 / 离线 / 本地共用一套 UI** | `readladder/ui.html` · `web/index.html` · `web/offline.html` | 双 tab、上传区、参照色阶、结果表、五档详情、CSV 完全同构；适配层只把服务端调用换成浏览器内计算 |
 | **示例结果内联，在线页不再“过一会儿就失效”** | `web/sample_data.js` · `web/sample_result.json` | 示例照片与预计算读数一起打包；点按钮不再依赖第二次网络请求 |
-| **README 里的 GIF 是真实平台画面** | [docs/images/demo.gif](docs/images/demo.gif) | 4 帧、1200×808，由本地 8770 的真实操作逐帧合成，不是静态摆拍 |
+| **README 里的 GIF 是真实平台画面** | [docs/images/demo.gif](docs/images/demo.gif) | 4 帧、1200×808，由本机完整版的真实操作逐帧合成，不是静态摆拍 |
 | **架构图改为矢量图并放大** | [docs/images/architecture.svg](docs/images/architecture.svg) | 1400×820，README 中按 1200 宽显示，缩放不糊 |
 | **PDF 参照直接读矢量色条** | `readladder/colorcard.py` → `extract_pdf_palette` | 不渲染整页、不靠 OCR；BLUE LATEX 色卡实测 10 级，浅→深顺序正确 |
 | **线条型色卡也能读** | `readladder/colorcard.py` → `extract_line_levels` | 红色橡胶色卡实测 10 条、步长 109 px；不再是“参照载入失败” |
@@ -142,7 +144,7 @@
 
 1. 到 [Releases](https://github.com/gongqixian/readladder/releases/latest) 下载 `readladder-0.2.1-win.zip`，解压到任意目录。
 2. 双击 `ReadLadder\ReadLadder.exe`。压缩包内已含 Python 运行时与 numpy/OpenCV/PyMuPDF，不需要另装 Python、不联网；双击后不会弹出终端窗口，浏览器会自动打开。若系统拦截 exe，可改双击 `ReadLadder\scripts\start_platform.vbs`。
-3. 浏览器自动打开 [http://127.0.0.1:8770](http://127.0.0.1:8770)。已在运行则只开浏览器，不会重复起服务。
+3. 浏览器自动打开本机地址 [http://127.0.0.1:8770](http://127.0.0.1:8770)。仅本机运行时可访问；休眠/关机后断，公网入口见上。已在运行则只开浏览器，不会重复起服务。
 
 **macOS / Linux**
 

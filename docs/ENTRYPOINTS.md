@@ -6,7 +6,7 @@ ReadLadder 0.2.1 的入口分四层：**直接体验 → 装到本机 → 接进
 
 | 层 | 入口 | 适合谁 | 需要什么 |
 |---|---|---|---|
-| 直接体验 | [在线演示](https://gongqixian.github.io/readladder/?v=5) | 第一次看项目的人 | 浏览器 |
+| 直接体验 | [公网永久入口](https://gongqixian.github.io/readladder/?v=5) | 第一次看项目的人 | 浏览器；不随本机状态 |
 | 直接体验 | [单文件离线版](https://gongqixian.github.io/readladder/offline.html) | 现场 / 无网演示 | 一个 HTML |
 | 装到本机 | [Windows 一键包](https://github.com/gongqixian/readladder/releases/latest) | 想用完整能力、不想装 Python | 解压 + 双击 |
 | 装到本机 | [pip / 源码](#2-装到本机) | 开发者、要改代码 | Python 3.9+ |
@@ -18,16 +18,18 @@ ReadLadder 0.2.1 的入口分四层：**直接体验 → 装到本机 → 接进
 
 ## 1. 直接体验（零安装）
 
-### 1.1 在线演示
+### 1.1 公网永久入口
 
 **打开**：<https://gongqixian.github.io/readladder/?v=5>
 
-- 与本地平台**共用同一份** [`readladder/ui.html`](../readladder/ui.html)：双 tab、上传区、参照色阶、结果表、五档详情、CSV 都一样。
+GitHub Pages 静态托管，电脑休眠、关机不影响页面访问；本机 `127.0.0.1:8770` 只是完整版，随本机状态。
+
+- 与本机完整版**共用同一份** [`readladder/ui.html`](../readladder/ui.html)：双 tab、上传区、参照色阶、结果表、五档详情、CSV 都一样。
 - 在线适配层在 [`web/online_adapter.js`](../web/online_adapter.js)：把 `/api/read`、`/api/reference` 换成浏览器内计算，不改 UI。
 - 示例照片与预计算读数在 [`web/sample_data.js`](../web/sample_data.js)，点「用示例照片试一下」不再发起第二次网络请求，避免 Pages 偶发 reset。
 - 上传自己的照片时，用鼠标点卡盒四角代替服务端的自动字标检测与 ECC；读数仍走同一套 L4 + 80 维 + 冻结权重。
 
-**边界**：在线版不做 PDF / 线条卡参照、不做批量、不做 MCP；这些在本地完整版。
+**边界**：在线版不做 PDF / 线条卡参照、不做批量、不做 MCP；这些在本机完整版（需开机）。
 
 ### 1.2 单文件离线版
 
@@ -41,7 +43,7 @@ ReadLadder 0.2.1 的入口分四层：**直接体验 → 装到本机 → 接进
 
 | 入口 | URL | 用途 |
 |---|---|---|
-| GitHub Pages 主站 | <https://gongqixian.github.io/readladder/> | 在线演示、离线页、README 镜像 |
+| 公网永久入口（GitHub Pages） | <https://gongqixian.github.io/readladder/> | 在线演示、离线页、README 镜像；不随本机状态 |
 | jsDelivr 备用 | <https://cdn.jsdelivr.net/gh/gongqixian/readladder@gh-pages/> | github.io 被网络重置时的镜像 |
 | README 镜像 | <https://gongqixian.github.io/readladder/readme.html> | github.com 打不开时读完整说明 |
 
@@ -64,7 +66,7 @@ ReadLadder/
   samples/
 ```
 
-4. 双击 `ReadLadder.exe`。它会启动 `pythonw scripts/start_platform.py 8770`，探测端口，然后打开 `http://127.0.0.1:8770`；全程无终端窗口。
+4. 双击 `ReadLadder.exe`。它会启动 `pythonw scripts/start_platform.py 8770`，探测端口，然后打开本机地址 `http://127.0.0.1:8770`；仅本机运行时可访问，休眠/关机后断，公网入口见 §1.1。全程无终端窗口。
 5. 若 SmartScreen 拦截：更多信息 → 仍要运行；若 exe 被安全软件拦截，可双击 `scripts\start_platform.vbs`（同样不弹黑框）。
 
 **校验下载**：Release 页的 `SHA256SUMS.txt` 含 Windows 包与源码包的 sha256；PowerShell 可用 `Get-FileHash .\readladder-0.2.1-win.zip -Algorithm SHA256` 对照。
@@ -214,7 +216,7 @@ codebuddy plugin validate readladder
 | 在线页 | `web/index.html`、`web/online_adapter.js`、`web/sample_data.js` |
 | 单文件离线页 | `web/offline.html` |
 | README 镜像 | `web/readme.html`（由 README.md 生成） |
-| 本地平台 UI | `readladder/ui.html` |
+| 本机完整版 UI | `readladder/ui.html` |
 | HTTP 服务 | `readladder/server.py` |
 | CLI | `readladder/cli.py` |
 | MCP | `readladder/mcp_server.py` |
