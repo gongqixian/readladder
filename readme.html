@@ -40,7 +40,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-a
 <body>
 <header class="top"><div class="top-in">
   <div class="brand"><div class="mark">RL</div><div>ReadLadder<small>比色卡判读 · 项目说明</small></div></div>
-  <nav class="nav"><a href="./">在线演示</a><a href="https://github.com/gongqixian/readladder">GitHub</a></nav>
+  <nav class="nav"><a href="./">公网入口</a><a href="https://github.com/gongqixian/readladder">GitHub</a></nav>
 </div></header>
 <main>
   <div class="notice"><b>这是 GitHub README 的镜像页。</b> 如果 github.com 打不开，直接读这一页即可；图片、安装步骤、指标和链接都在这里。在线体验请回 <a href="./">浏览器判读</a>。</div>
@@ -52,11 +52,12 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-a
 <p><strong>30 秒</strong>：打开在线页，点「用示例照片试一下」，直接得到甲流/乙流读数。不需要终端，不需要装 Python。</p>
 <p><strong>只想看这个项目解决了什么</strong>：同一张现场照片、同一个冻结模型，只改输入处理，甲流阳性判读 AUC 从 <strong>0.679 升到 0.852</strong>、准确率从 <strong>0.650 升到 0.917</strong>；把权重原样搬到另一家医院，排序还在（AUC 0.710），但阈值全废（灵敏度 0.222）。这类结论在只报一个总分的评测里看不到。</p>
 <p><strong>GitHub 页面打不开？</strong> github.com 在部分网络下会连接超时；完整 README 镜像在 <a href="https://gongqixian.github.io/readladder/readme.html">gongqixian.github.io/readladder/readme.html</a>，内容与图片一致。</p>
+<p><strong>公网永久入口</strong>：<a href="https://gongqixian.github.io/readladder/?v=5">gongqixian.github.io/readladder/?v=5</a>。GitHub Pages 静态托管，不随本机休眠/关机；<code>127.0.0.1:8770</code> 只是本机完整版。</p>
 </blockquote>
 <hr />
 <h2 id="30">30 秒看懂</h2>
-<p><img src="assets/demo.gif" width="1200" alt="本地平台真实运行：同一张照片、五档输入、五档分数"></p>
-<p>同一张 S008 现场照片，同一个冻结模型：L0 原图判为阴性，L4 光度归一后判为甲流阳性。中间四档没有换模型、没有调阈值、没有加数据。GIF 由本地平台 127.0.0.1:8770 的真实运行画面逐帧合成，点结果行可展开 L0–L4 五档。</p>
+<p><img src="assets/demo.gif" width="1200" alt="本机完整版真实运行：同一张照片、五档输入、五档分数"></p>
+<p>同一张 S008 现场照片，同一个冻结模型：L0 原图判为阴性，L4 光度归一后判为甲流阳性。中间四档没有换模型、没有调阈值、没有加数据。GIF 由本机完整版的真实运行画面逐帧合成，点结果行可展开 L0–L4 五档。</p>
 <h2 id="_1">全部入口（一屏找齐）</h2>
 <p>下面每一行都对应仓库里的文件或 GitHub Release；完整路径与验证命令见 <a href="https://github.com/gongqixian/readladder/blob/main/docs/ENTRYPOINTS.md">docs/ENTRYPOINTS.md</a>。</p>
 <h3 id="_2">直接体验（零安装）</h3>
@@ -70,9 +71,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-a
 </thead>
 <tbody>
 <tr>
-<td><strong>在线演示（推荐先看）</strong></td>
+<td><strong>公网永久入口（推荐先看）</strong></td>
 <td><a href="https://gongqixian.github.io/readladder/?v=5">gongqixian.github.io/readladder/?v=5</a></td>
-<td>与本地平台共用同一份 <code>readladder/ui.html</code>；示例数据已内联，点「用示例照片试一下」即出结果</td>
+<td>GitHub Pages 静态托管，不随本机状态；与本机完整版共用同一份 UI；示例数据已内联，点「用示例照片试一下」即出结果</td>
 </tr>
 <tr>
 <td><strong>单文件离线版</strong></td>
@@ -117,9 +118,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-a
 <td>可跑九个契约测试与公共基准、改 README/UI/模型</td>
 </tr>
 <tr>
-<td><strong>本地平台</strong></td>
+<td><strong>本地完整版（需开机）</strong></td>
 <td><a href="http://127.0.0.1:8770">http://127.0.0.1:8770</a></td>
-<td><code>python -m readladder serve --open</code>；比在线版多自动字标、ECC、PDF 参照、批量</td>
+<td>仅本机运行时可访问，休眠/关机后断；<code>python -m readladder serve --open</code>；比在线版多自动字标、ECC、PDF 参照、批量</td>
 </tr>
 </tbody>
 </table>
@@ -319,7 +320,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-a
 <tr>
 <td><strong>README 里的 GIF 是真实平台画面</strong></td>
 <td><a href="assets/demo.gif">docs/images/demo.gif</a></td>
-<td>4 帧、1200×808，由本地 8770 的真实操作逐帧合成，不是静态摆拍</td>
+<td>4 帧、1200×808，由本机完整版的真实操作逐帧合成，不是静态摆拍</td>
 </tr>
 <tr>
 <td><strong>架构图改为矢量图并放大</strong></td>
@@ -370,7 +371,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-a
 <ol>
 <li>到 <a href="https://github.com/gongqixian/readladder/releases/latest">Releases</a> 下载 <code>readladder-0.2.1-win.zip</code>，解压到任意目录。</li>
 <li>双击 <code>ReadLadder\ReadLadder.exe</code>。压缩包内已含 Python 运行时与 numpy/OpenCV/PyMuPDF，不需要另装 Python、不联网；双击后不会弹出终端窗口，浏览器会自动打开。若系统拦截 exe，可改双击 <code>ReadLadder\scripts\start_platform.vbs</code>。</li>
-<li>浏览器自动打开 <a href="http://127.0.0.1:8770">http://127.0.0.1:8770</a>。已在运行则只开浏览器，不会重复起服务。</li>
+<li>浏览器自动打开本机地址 <a href="http://127.0.0.1:8770">http://127.0.0.1:8770</a>。仅本机运行时可访问；休眠/关机后断，公网入口见上。已在运行则只开浏览器，不会重复起服务。</li>
 </ol>
 <p><strong>macOS / Linux</strong></p>
 <pre><code class="language-bash">python -m pip install &quot;readladder[pdf] @ git+https://github.com/gongqixian/readladder.git&quot;
